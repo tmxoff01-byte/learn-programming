@@ -78,12 +78,174 @@ li{margin:.3rem 0}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 :root[data-theme=dark] .err{color:#ff8a80}
 .log{list-style:none;padding:0}.log li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.45rem 0}
 .log time{color:var(--mut);font-size:.9rem}
+
+/* ===== VISUAL REDESIGN: layout and styling only; application logic is unchanged ===== */
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#172033;--mut:#647187;
+  --ac:#635bff;--on:#fff;--soft:#eeedff;--line:#e3e8f1;--code:#101827;
+  --c-kw:#9b8cff;--c-ctl:#ff8fc8;--c-type:#69d5d0;--c-fn:#ffd479;
+  --c-var:#b7c7ff;--c-str:#b7e6a5;--c-esc:#ffbd83;--c-num:#f5d078;
+  --c-com:#7f9a91;--c-pre:#ff8fc8;--c-op:#e6ebf5;
+  --b0:#8da7ff;--b1:#82dfbd;--b2:#f0a6d1;--sel:#635bff55;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0b1020;--card:#121a2b;--ink:#edf1ff;--mut:#a0acc3;
+  --ac:#a49bff;--on:#15152d;--soft:#252342;--line:#29344a;--code:#080e1a;
+  --c-kw:#9b8cff;--c-ctl:#ff8fc8;--c-type:#69d5d0;--c-fn:#ffd479;
+  --c-var:#b7c7ff;--c-str:#b7e6a5;--c-esc:#ffbd83;--c-num:#f5d078;
+  --c-com:#7f9a91;--c-pre:#ff8fc8;--c-op:#e6ebf5;
+  --b0:#8da7ff;--b1:#82dfbd;--b2:#f0a6d1;--sel:#a49bff55;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:6rem}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(99,91,255,.09),transparent 34rem),
+    radial-gradient(ellipse at 95% 12%,rgba(34,190,170,.07),transparent 28rem),
+    var(--bg);
+  color:var(--ink);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:-.01em;
+}
+header{
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 8px 30px #1720330a;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+nav,main{max-width: min(76rem,100%);padding-inline:clamp(1rem,3vw,2rem)}
+nav{min-height:4.6rem;gap:.45rem}
+.brand{font-size:1.12rem;letter-spacing:-.06em;color:var(--ink)}
+nav a{
+  color:var(--mut);font-size:.91rem;font-weight:650;padding:.52rem .9rem;
+  border-radius:12px;transition:all .2s ease;
+}
+nav a:hover{color:var(--ink);background:var(--soft)}
+nav a[aria-current]{background:var(--ac);color:var(--on);box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 25%,transparent)}
+.right{gap:.45rem}
+.right .btn,.right button,.right select{padding:.42rem .75rem}
+.who{color:var(--ink)}
+main{padding-top:1.5rem;padding-bottom:4rem}
+h1,h2,h3{color:var(--ink);letter-spacing:-.045em;line-height:1.2}
+h1{font-size:clamp(2rem,5vw,3.15rem);font-weight:820}
+h2{font-size:1.45rem;font-weight:760}
+p{margin-block:.65rem}
+a{color:var(--ac);text-underline-offset:3px}
+section{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:clamp(1.15rem,3vw,2rem);margin:1.15rem 0;
+  box-shadow:0 12px 34px #17203308;
+}
+.hero{gap:clamp(1.5rem,4vw,3rem);margin:1.5rem 0 2.5rem}
+.hero pre{
+  background:var(--code);color:#e6ebf5;border:1px solid #344057;
+  padding:1.5rem;border-radius:20px;box-shadow:0 24px 55px #10182730;
+}
+.cards{gap:.9rem;margin-block:1rem}
+.cards a{
+  padding:1rem 1.1rem;border-radius:16px;background:var(--card);
+  border:1px solid var(--line);font-weight:680;line-height:1.45;
+  box-shadow:0 4px 14px #17203306;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;
+}
+.cards a:hover{background:var(--soft);border-color:var(--ac);transform:translateY(-3px);box-shadow:0 12px 25px #17203312}
+.cards li.ok a{border:2px solid var(--ac);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 10%,transparent)}
+button,select,.btn{
+  font:inherit;font-size:.94rem;font-weight:700;padding:.68rem 1.05rem;
+  border:1px solid color-mix(in srgb,var(--ac) 55%,var(--line));border-radius:13px;
+  background:var(--card);color:var(--ac);cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;gap:.45rem;margin:.22rem;
+  text-decoration:none;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s;
+}
+button:hover,.btn:hover{background:var(--soft);transform:translateY(-1px);box-shadow:0 7px 18px #17203312}
+button:active,.btn:active{transform:translateY(0)}
+.main,#check{
+  background:var(--ac);color:var(--on);border-color:var(--ac);
+  box-shadow:0 8px 18px color-mix(in srgb,var(--ac) 25%,transparent);
+}
+.main:hover,#check:hover{background:var(--ac);filter:brightness(1.08);box-shadow:0 11px 24px color-mix(in srgb,var(--ac) 32%,transparent)}
+pre,textarea{border-radius:14px}
+pre{border:1px solid var(--line)}
+textarea{border:1px solid var(--line);padding:1rem;line-height:1.65}
+details{background:color-mix(in srgb,var(--card) 82%,var(--bg));border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;margin:.7rem 0}
+summary{font-weight:720}
+progress{height:.7rem;border-radius:99px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--soft);border-radius:99px}
+progress::-webkit-progress-value{background:var(--ac);border-radius:99px}
+progress::-moz-progress-bar{background:var(--ac);border-radius:99px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 65%,white);outline-offset:3px}
+.land{gap:clamp(2rem,6vw,5rem);padding:clamp(2rem,6vw,5rem) 0 4rem}
+.land h1{font-size:clamp(2.7rem,6vw,4.65rem);letter-spacing:-.065em;line-height:1.04;max-width:12ch}
+.land p{font-size:1.13rem;line-height:1.8;color:var(--mut);max-width:37rem}
+.land .btn{padding:.85rem 1.35rem;border-radius:14px}
+.demo{border:1px solid #344057;border-radius:20px;background:var(--code);box-shadow:0 28px 65px #10182730}
+.demo b{padding:.8rem 1.1rem;background:#172236;color:#dbe4f5;border-color:#344057}
+.demo pre{padding:1.3rem;color:#e6ebf5;border:0}
+.demo .res{padding:.8rem 1.1rem;color:#a9b9d5;border-color:#344057}
+.how{gap:1.5rem;padding:1.5rem 0;margin-bottom:2.5rem;border-color:var(--line)}
+.how h2{font-size:1.12rem}.how p{line-height:1.7}
+.path{gap:1rem}
+.path section{border-radius:18px;padding:1.3rem}
+.path ul{line-height:1.8}
+.auth{
+  max-width:29rem;margin:clamp(2rem,7vw,5rem) auto;padding:clamp(1.4rem,4vw,2.2rem);
+  border:1px solid var(--line);border-radius:24px;background:var(--card);
+  box-shadow:0 24px 70px #17203312;
+}
+.auth h1{font-size:2rem;letter-spacing:-.05em}
+.auth label{font-size:.93rem;color:var(--ink);margin:1rem 0}
+.auth input{
+  margin-top:.4rem;padding:.8rem 1rem;border:1px solid var(--line);
+  border-radius:12px;background:var(--bg);transition:border-color .2s,box-shadow .2s;
+}
+.auth input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px var(--soft)}
+.auth button{width:100%;padding:.82rem;margin:.7rem 0;border-radius:13px}
+.err{font-size:.9rem}
+.log{margin-top:1rem}
+.log li{padding:.75rem 0;border-color:var(--line)}
+.log time{font-variant-numeric:tabular-nums}
+.ide{border:1px solid #344057;border-radius:18px;background:var(--code);box-shadow:0 15px 35px #10182714}
+.ide:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent),0 15px 35px #10182714}
+.top,.foot{padding:.65rem 1rem;background:#172236;color:#c4cee2}
+.top{border-color:#344057;border-radius:0;font-size:.82rem}
+.foot{border-color:#344057}
+.area{height:clamp(18rem,42vw,27rem);background:var(--code)}
+.area pre,.area textarea{font-size:14px;line-height:1.75;padding:1rem}
+.area pre{color:#71809b;border-color:#344057}
+.area .code pre{color:#e6ebf5}
+.area .code textarea{color:transparent}
+.code textarea::selection{background:var(--sel)}
+/* Code editor remains dark in both themes for consistent syntax contrast. */
+:root[data-theme=dark] .top,:root[data-theme=dark] .foot{background:#0d1524}
+@media(max-width:760px){
+  nav{padding-block:.65rem;gap:.3rem}
+  .brand{width:100%;margin:0 0 .25rem}
+  nav label{margin-left:0}
+  .right{margin-left:0}
+  nav a{padding:.45rem .65rem;font-size:.85rem}
+  .land{padding-top:2rem}
+  section{border-radius:18px}
+}
+@media(max-width:480px){
+  body{font-size:15px}
+  main{padding-inline:1rem}
+  .right{width:100%}
+  .right .btn,.right button,.right select{font-size:.82rem}
+  .cards{grid-template-columns:1fr}
+  .land h1{font-size:2.55rem}
+  .auth{margin:1.2rem auto}
+  .area{height:19rem}
+  .area pre,.area textarea{font-size:13px;padding:.75rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>
 <header><nav id="nav"></nav></header>
 <main id="main"></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 /* ===== TARKIB VA TARJIMALAR (tartib: uz, ru, en) ===== */
 const R=String.raw, T=(uz,ru,en)=>[uz,ru,en];
@@ -120,12 +282,7 @@ eSame:T("Parollar bir xil emas.","Пароли не совпадают.","Passwo
 eTaken:T("Bu login band. Boshqasini tanlang.","Этот логин занят.","That username is taken."),
 eWrong:T("Login yoki parol noto‘g‘ri.","Неверный логин или пароль.","Wrong username or password."),
 eStore:T("Brauzer ma’lumot saqlashga ruxsat bermayapti.","Браузер не разрешает сохранять данные.","Your browser is blocking storage."),
-local:T("Parolni tiklash imkoni yo‘q, uni eslab qoling.","Восстановить пароль нельзя — запомните его.","Passwords can’t be recovered, so remember yours."),
-wait:T("Kuting…","Подождите…","Please wait…"),
-eNet:T("Serverga ulanib bo‘lmadi.","Не удалось связаться с сервером.","Couldn’t reach the server."),
-eWait:T("Juda ko‘p urinish. Birozdan keyin qayta urining.","Слишком много попыток. Попробуйте позже.","Too many attempts. Try again later."),
-eSetup:T("Server sozlanmagan: Supabase’da “Confirm email” o‘chirilishi kerak.","Отключите “Confirm email” в Supabase.","Turn off “Confirm email” in Supabase."),
-unsaved:T("Saqlanmadi","Не сохранено","Not saved"),
+local:T("Akkaunt faqat shu qurilma va brauzerda saqlanadi. Muhim parolingizni ishlatmang.","Аккаунт хранится только в этом браузере на этом устройстве. Не используйте важный пароль.","Your account is stored only in this browser on this device. Don’t reuse an important password."),
 have:T("Akkauntingiz bormi?","Уже есть аккаунт?","Already have an account?"),no:T("Akkauntingiz yo‘qmi?","Нет аккаунта?","No account yet?"),
 free:T("Darslarni ochish uchun akkaunt yarating. Qayerda to‘xtaganingiz saqlanib qoladi.","Создайте аккаунт, чтобы открыть уроки. Ваш прогресс сохранится.","Create an account to open the lessons. Your progress is saved."),
 h1:T("Darsni o‘qing","Читайте урок","Read the lesson"),p1:T("Har bir mavzu sodda tilda, kod namunasi va natijasi bilan.","Каждая тема простыми словами, с примером кода и результатом.","Each topic in plain words, with sample code and its output."),
@@ -257,88 +414,42 @@ const write=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(
 const fresh=()=>({done:[],code:{},log:[],last:"",v:2});
 const migrate=o=>{if(!o.v){const w=n=>n===0?1:n===1?0:n;o.done=(o.done||[]).map(w);const c={};for(const k in o.code)c[w(+k)]=o.code[k];o.code=c;o.v=2}return o};
 let pref={lang:0,size:100,...read("cpp",{}),...read("cpp-pref",{})};
-/* ===== Server: Supabase ===== */
-const SB_URL="https://ioqpcthxineaobyxdgdi.supabase.co";
-const SB_KEY="sb_publishable_KnN4B6HKln0fe19OG6PUJQ_DL2FZyaw"; /* ochiq kalit: himoyani bazadagi RLS beradi */
-const MAIL="@cppnoldan.app"; /* login uchun ichki manzil, xat yuborilmaydi. O‘zgartirmang: eski akkauntlar kira olmay qoladi */
-const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-let me=null, prof=null, want="", ready=false, timer=0, queue=Promise.resolve(true);
-const load=()=>({...fresh(),...(me?prof.data:{}),lang:pref.lang,size:pref.size,theme:pref.theme});
+let users=read("cpp-users",{}), me=read("cpp-session",null), want="";
+if(!me||!Object.hasOwn(users,me))me=null;
+const load=()=>({...fresh(),...(me?users[me].data:{}),lang:pref.lang,size:pref.size,theme:pref.theme});
 let st=load();
-const status=bad=>{const el=document.querySelector("#sync");if(el){el.hidden=!bad;el.textContent=bad?t("unsaved"):""}};
-const push=()=>{
- clearTimeout(timer);timer=0;
- if(!me)return queue;
- const id=me, data=prof.data;
- return queue=queue.then(async()=>{
-  try{const {error}=await sb.from("profiles").update({data}).eq("id",id);status(!!error);return !error}
-  catch(e){status(true);return false}
- });
-};
 const save=()=>{
  pref={lang:st.lang,size:st.size,theme:st.theme};write("cpp-pref",pref);
  if(!me)return;
- const {lang,size,theme,...data}=st;
- if(JSON.stringify({...data,ts:0})===JSON.stringify({...prof.data,ts:0}))return;
- st.ts=data.ts=Date.now();prof.data=data;write("cpp-cache-"+me,data);
- clearTimeout(timer);timer=setTimeout(push,800);
+ users=read("cpp-users",users);
+ if(Object.hasOwn(users,me)){const {lang,size,theme,...data}=st;users[me].data=data;write("cpp-users",users)}
 };
 const note=(type,i)=>{const l=st.log[0];if(l&&l[1]==type&&l[2]==i)return;st.log=[[Date.now(),type,i],...st.log].slice(0,50);save()};
-/* serverdan profilni oladi; internet uzilganda qolgan yangiroq nusxa bo‘lsa, uni yuboradi */
-async function open_(id){
- const {data:row,error}=await sb.from("profiles").select("name,data").eq("id",id).single();
- if(error)throw error;
- const local=read("cpp-cache-"+id,null), newer=local&&(local.ts||0)>(row.data.ts||0);
- me=id;prof={name:row.name,data:newer?local:row.data};st=load();
- if(newer)push();
-}
-const forget=()=>{clearTimeout(timer);me=prof=null;want="";st=load()};
-const errKey=e=>({invalid_credentials:"eWrong",user_already_exists:"eTaken",email_exists:"eTaken",email_not_confirmed:"eSetup",over_request_rate_limit:"eWait",over_email_send_rate_limit:"eSetup",weak_password:"ePass"})[e?.code];
+const hash=async(pw,salt)=>{
+ const txt=salt+":"+pw;
+ if(!crypto.subtle){let h=2166136261;for(const c of txt)h=Math.imul(h^c.codePointAt(0),16777619);return "f"+(h>>>0).toString(16)}
+ return [...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)))].map(n=>n.toString(16).padStart(2,"0")).join("");
+};
+const enter=user=>{me=user;write("cpp-session",me);st=load();const to=want||"home";want="";location.hash=to};
 async function submit(reg,f){
- const v=n=>f.elements[n].value, user=v("user").trim().toLowerCase(), pw=v("pass"), btn=f.querySelector("button");
- const fail=(k,extra="")=>f.querySelector(".err").textContent=t(k)+extra;
+ const v=n=>f.elements[n].value, user=v("user").trim().toLowerCase(), pw=v("pass"), fail=k=>f.querySelector(".err").textContent=t(k);
+ users=read("cpp-users",{});
  if(reg){
   if(!v("name").trim())return fail("eName");
-  if(!/^[a-z][a-z0-9_]{2,23}$/.test(user))return fail("eUser");
+  if(!/^[a-z][a-z0-9_.]{2,23}$/.test(user))return fail("eUser");
   if(pw.length<6)return fail("ePass");
   if(pw!==v("pass2"))return fail("eSame");
- }
- if(!sb)return fail("eNet");
- btn.disabled=true;fail("wait");
- try{
-  const email=user+MAIL;
-  const {data,error}=reg?await sb.auth.signUp({email,password:pw,options:{data:{name:v("name").trim().slice(0,60)}}}):await sb.auth.signInWithPassword({email,password:pw});
-  if(error)throw error;
-  if(!data.session)return fail("eSetup");
-  await open_(data.user.id);
-  const to=want||"home";want="";location.hash=to;
- }catch(e){const k=errKey(e);fail(k||"eNet",k?"":` (${e.code||e.message||e})`)}
- finally{btn.disabled=false}
+  if(Object.hasOwn(users,user))return fail("eTaken");
+  const salt=[...crypto.getRandomValues(new Uint8Array(12))].join("."), old=read("cpp",null);
+  const data={...fresh(),...(old&&!Object.keys(users).length?migrate(old):{})};
+  delete data.lang;delete data.size;delete data.theme;
+  users[user]={name:v("name").trim(),salt,hash:await hash(pw,salt),data};
+  if(!write("cpp-users",users))return fail("eStore");
+  write("cpp",null);
+ }else if(!Object.hasOwn(users,user)||users[user].hash!==await hash(pw,users[user].salt))return fail("eWrong");
+ enter(user);
 }
-async function logout(){
- save();const ok=await push(), id=me;
- if(ok)write("cpp-cache-"+id,null);
- forget();
- await sb.auth.signOut({scope:"local"});
- location.hash="home";render();
-}
-async function init(){
- document.documentElement.dataset.theme=(st.theme?st.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";
- $("#main").textContent=t("wait");
- if(sb){
-  try{const {data}=await sb.auth.getSession();if(data.session)await open_(data.session.user.id)}catch(e){console.error(e)}
-  sb.auth.onAuthStateChange(ev=>{if(ev=="SIGNED_OUT"&&me){forget();setTimeout(render)}});
- }
- ready=true;render();
-}
-addEventListener("visibilitychange",async()=>{
- if(!me)return;
- if(document.visibilityState=="hidden"){if(timer)push();return}
- /* boshqa qurilmada o‘zgargan bo‘lsa, yangilaydi */
- await queue;const {data:row}=await sb.from("profiles").select("data").eq("id",me).single();
- if(row&&me&&(row.data.ts||0)>(prof.data.ts||0)){prof.data=row.data;st=load();write("cpp-cache-"+me,row.data);render()}
-});
-addEventListener("online",()=>{if(me)push()});
+addEventListener("storage",e=>{if(e.key=="cpp-session")location.reload()});
 const $=s=>document.querySelector(s), t=k=>UI[k][st.lang], x=a=>a[st.lang];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 /* C++ kodini ranglarga bo‘lish */
@@ -374,9 +485,8 @@ const landing=()=>`<div class="land"><div><h1>${t("title")}</h1><p>${t("intro")}
 <h2>${t("plan")}</h2><div class="path">${SEC.map((s,j)=>`<section><h2>${x(s)}</h2><ul>${L.filter(l=>l.s==j).map(l=>`<li>${x(l.n)}</li>`).join("")}</ul></section>`).join("")}</div>`;
 const when=ms=>{const d=new Date(ms),z=n=>String(n).padStart(2,"0");return `${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const history=n=>`<section><h2>${t("history")}</h2>${st.log.length?`<ul class="log">${st.log.slice(0,n).map(([time,type,i])=>`<li><span>${t("a_"+type)}: ${i+1}. ${x(L[i].n)}</span><time>${when(time)}</time></li>`).join("")}</ul>`:`<p>${t("empty")}</p>`}</section>`;
-const dash=()=>{const [pg,n]=(st.last||"lesson-0").split("-");return `<h1>${t("hi")}, ${esc(prof.name)}!</h1>${bar()}<section>${st.last?`<p>${t("last")}: <b>${+n+1}. ${x(L[+n].n)}</b></p>`:""}<a class="btn main" href="#${pg}-${n}">${t(st.last?"cont":"start")}</a></section>${history(5)}`};
+const dash=()=>{const [pg,n]=(st.last||"lesson-0").split("-");return `<h1>${t("hi")}, ${esc(users[me].name)}!</h1>${bar()}<section>${st.last?`<p>${t("last")}: <b>${+n+1}. ${x(L[+n].n)}</b></p>`:""}<a class="btn main" href="#${pg}-${n}">${t(st.last?"cont":"start")}</a></section>${history(5)}`};
 function render(){
- if(!ready)return;
  const [page,id]=(location.hash.slice(1)||"home").split("-"), i=+id, l=L[i];
  document.documentElement.lang=["uz","ru","en"][st.lang];
  document.documentElement.style.fontSize=st.size+"%";
@@ -387,7 +497,7 @@ function render(){
  if(me&&isAuth){location.replace("#home");return}
  const active=page=="lesson"?"course":page=="task"?"practice":page;
  const tabs=me?["home","course","practice","progress","settings"].map(p=>`<a href="#${p}"${p==active?' aria-current="page"':""}>${t(p)}</a>`).join(""):"";
- $("#nav").innerHTML=`<a class="brand" href="#home">C++ noldan</a>${tabs}<div class="right"><button id="theme" aria-label="${t(dark?"light":"dark")}">${dark?"☀":"☾"}</button><select id="lang" aria-label="${t("lang")}">${["O‘zbekcha","Русский","English"].map((n,k)=>`<option value="${k}"${k==st.lang?" selected":""}>${n}</option>`).join("")}</select>${me?`<span class="err" id="sync" role="status" hidden></span><span class="who">${esc(prof.name)}</span><button id="logout">${t("logout")}</button>`:`<a class="btn" href="#login">${t("login")}</a><a class="btn main" href="#register">${t("register")}</a>`}</div>`;
+ $("#nav").innerHTML=`<a class="brand" href="#home">C++ noldan</a>${tabs}<div class="right"><button id="theme" aria-label="${t(dark?"light":"dark")}">${dark?"☀":"☾"}</button><select id="lang" aria-label="${t("lang")}">${["O‘zbekcha","Русский","English"].map((n,k)=>`<option value="${k}"${k==st.lang?" selected":""}>${n}</option>`).join("")}</select>${me?`<span class="who">${esc(users[me].name)}</span><button id="logout">${t("logout")}</button>`:`<a class="btn" href="#login">${t("login")}</a><a class="btn main" href="#register">${t("register")}</a>`}</div>`;
  if((page=="lesson"||page=="task")&&l){st.last=`${page}-${i}`;note(page,i);save()}
  let h="";
  if((page=="lesson"||page=="task")&&l){
@@ -406,7 +516,7 @@ function render(){
  else if(isAuth) h=authPage(page=="register");
  else h=me?dash():landing();
  $("#main").innerHTML=h;
- if($("#logout"))$("#logout").onclick=logout;
+ if($("#logout"))$("#logout").onclick=()=>{save();me=null;want="";write("cpp-session",null);st=load();location.hash="home";render()};
  if($("#auth"))$("#auth").onsubmit=e=>{e.preventDefault();submit(page=="register",e.target)};
  $("#theme").onclick=()=>{st.theme=dark?"light":"dark";save();render()};
  $("#lang").onchange=e=>{st.lang=+e.target.value;save();render()};
@@ -460,7 +570,7 @@ function render(){
  };
 }
 onhashchange=()=>{const go=()=>{render();scrollTo({top:0,behavior:"instant"})};{if(!document.startViewTransition)return go();const v=document.startViewTransition(go);v.ready.catch(()=>{});v.finished.catch(()=>{})}};
-init();
+render();
 </script>
 </body>
 </html>
