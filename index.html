@@ -241,6 +241,69 @@ progress::-moz-progress-bar{background:var(--ac);border-radius:99px}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* ===== Usability refinements ===== */
+html{scroll-padding-top:5.5rem}
+header{position:sticky;top:0}
+nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav>.brand{flex:0 0 auto}
+nav>a:not(.brand){flex:0 0 auto;white-space:nowrap}
+nav .right{flex:0 0 auto}
+#main>h1{margin:.4rem 0 1.2rem}
+.catalog-tools{
+  display:flex;align-items:center;gap:.8rem;justify-content:space-between;
+  margin:1rem 0 1.25rem;padding:.75rem;
+  background:var(--card);border:1px solid var(--line);border-radius:17px;
+  box-shadow:0 6px 22px #17203308;
+}
+.searchbox{
+  display:flex;align-items:center;gap:.65rem;flex:1;max-width:38rem;
+  padding:0 .85rem;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);color:var(--mut);
+}
+.searchbox>span{font-size:1.45rem;line-height:1}
+.searchbox input{
+  width:100%;min-width:0;border:0;outline:0;background:transparent;
+  color:var(--ink);font:inherit;padding:.65rem 0;
+}
+.searchbox:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px var(--soft)}
+.catalog-count{
+  white-space:nowrap;color:var(--mut);font-size:.88rem;font-weight:750;
+  padding:.45rem .7rem;background:var(--soft);border-radius:10px;
+  font-variant-numeric:tabular-nums;
+}
+.catalog-section{scroll-margin-top:6rem}
+.catalog-section h2{display:flex;align-items:center;gap:.6rem}
+.cards a{display:flex;align-items:center;gap:.8rem;min-height:4.2rem}
+.lesson-number{
+  display:grid;place-items:center;flex:0 0 2.2rem;height:2.2rem;
+  border-radius:10px;background:var(--soft);color:var(--ac);
+  font:750 .78rem ui-monospace,monospace;
+}
+.lesson-name{flex:1}
+.lesson-state{color:var(--ac);font-size:1.15rem;font-weight:800}
+.cards li[hidden],.catalog-section[hidden]{display:none!important}
+#main>p:has(progress){color:var(--mut);font-size:.9rem;font-weight:650}
+#main progress{display:block;margin-top:.55rem}
+#main>section:has(>.ide){padding:clamp(1rem,2.5vw,1.7rem)}
+#main>h1+p{color:var(--mut);font-size:.92rem}
+#main>h1+p a{font-weight:700;text-decoration:none}
+#done{margin-top:.4rem}
+#out{margin-top:.7rem}
+#ed{tab-size:4}
+@media(max-width:760px){
+ .catalog-tools{position:sticky;top:4.5rem;z-index:1}
+ nav{gap:.25rem}
+ nav .right{margin-left:auto}
+}
+@media(max-width:480px){
+ .catalog-tools{padding:.55rem;gap:.45rem}
+ .catalog-count{font-size:.78rem;padding:.4rem .5rem}
+ .searchbox{gap:.4rem;padding-inline:.6rem}
+ .searchbox input{font-size:.9rem}
+}
+
 </style>
 </head>
 <body>
@@ -265,7 +328,8 @@ braces:T("{ } yoki ( ) qavslar soni teng emas. Har bir ochilgan qavsni yoping.",
 done:T("Darsni tugatdim","Урок пройден","Mark as finished"),undone:T("✓ Tugatilgan (bekor qilish)","✓ Пройден (отменить)","✓ Finished (undo)"),
 prev:T("Oldingi dars","Предыдущий урок","Previous lesson"),next:T("Keyingi dars","Следующий урок","Next lesson"),
 count:T("Tugatilgan darslar","Пройдено уроков","Lessons finished"),size:T("Shrift o‘lchami","Размер шрифта","Font size"),
-clear:T("Taraqqiyotni o‘chirish","Удалить прогресс","Delete progress"),sure:T("Tasdiqlash uchun yana bosing","Нажмите ещё раз для подтверждения","Press again to confirm"),
+clear:T("Taraqqiyotni o‘chirish","Удалить прогресс","Delete progress"),
+search:T("Darslarni qidirish...","Поиск уроков...","Search lessons..."),sure:T("Tasdiqlash uchun yana bosing","Нажмите ещё раз для подтверждения","Press again to confirm"),
 dl:T("VS Code ni yuklab olish","Скачать VS Code","Download VS Code"),
 lines:T("Har bir qator nimani anglatadi?","Что значит каждая строка?","What does each line mean?"),
 first:T("Birinchi faylni yaratish","Создаём первый файл","Create your first file"),
@@ -477,7 +541,7 @@ const starter=i=>i==1?P("    "):i==4?P("    int x = -3;\n    "):[0,1,4,7,8,9,10,
 const dl=()=>`<a class="btn main" href="https://code.visualstudio.com/Download" target="_blank" rel="noopener">${t("dl")}</a>`;
 const steps=a=>"<ol>"+a.map(q=>`<li>${esc(x(q[0]))}${q[1]?`<pre>${esc(q[1])}</pre>`:""}</li>`).join("")+"</ol>";
 const bar=()=>`<p>${t("count")}: ${st.done.length} / ${L.length}</p><progress max="${L.length}" value="${st.done.length}" aria-label="${t("progress")}"></progress>`;
-const list=hash=>SEC.map((s,j)=>`<section><h2>${x(s)}</h2><ul class="cards">${L.map((l,i)=>l.s==j&&!(hash=="task"&&l.setup)?`<li class="${st.done.includes(i)?"ok":""}"><a href="#${hash}-${i}">${i+1}. ${x(l.n)}</a>${st.done.includes(i)?" ✓":""}</li>`:"").join("")}</ul></section>`).join("");
+const list=hash=>`<div class="catalog-tools"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" placeholder="${t("search")}" autocomplete="off" aria-label="${t("search")}"></label><span class="catalog-count">${st.done.length} / ${L.length}</span></div>`+SEC.map((s,j)=>`<section class="catalog-section"><h2>${x(s)}</h2><ul class="cards">${L.map((l,i)=>l.s==j&&!(hash=="task"&&l.setup)?`<li class="${st.done.includes(i)?"ok":""}" data-lesson-card data-title="${esc(x(l.n).toLocaleLowerCase())}"><a href="#${hash}-${i}"><span class="lesson-number">${String(i+1).padStart(2,"0")}</span><span class="lesson-name">${x(l.n)}</span><span class="lesson-state">${st.done.includes(i)?"✓": "›"}</span></a></li>`:"").join("")}</ul></section>`).join("");
 const field=(n,k,type,ac)=>`<label>${t(k)}<input name="${n}" type="${type}" autocomplete="${ac}" required></label>`;
 const authPage=reg=>`<section class="auth"><h1>${t(reg?"register":"login")}</h1><form id="auth" novalidate>${reg?field("name","name","text","name"):""}${field("user","user","text","username")}${field("pass","pass","password",reg?"new-password":"current-password")}${reg?field("pass2","pass2","password","new-password"):""}<p class="err" role="alert"></p><button class="main">${t(reg?"register":"login")}</button></form><p>${t(reg?"have":"no")} <a href="#${reg?"login":"register"}">${t(reg?"login":"register")}</a></p><p><small>${t("local")}</small></p></section>`;
 const landing=()=>`<div class="land"><div><h1>${t("title")}</h1><p>${t("intro")}</p><a class="btn main" href="#register">${t("start")}</a><a class="btn" href="#login">${t("login")}</a><p><small>${t("free")}</small></p></div><div class="demo" aria-hidden="true"><b>main.cpp</b><pre>${paint(L[1].c)}</pre><pre class="res">${esc(L[1].o)}</pre></div></div>
@@ -516,6 +580,16 @@ function render(){
  else if(isAuth) h=authPage(page=="register");
  else h=me?dash():landing();
  $("#main").innerHTML=h;
+ const lessonSearch=$("#lesson-search");
+ if(lessonSearch) lessonSearch.oninput=()=>{
+  const q=lessonSearch.value.trim().toLocaleLowerCase();
+  document.querySelectorAll("[data-lesson-card]").forEach(card=>{
+   card.hidden=!card.dataset.title.includes(q);
+  });
+  document.querySelectorAll(".catalog-section").forEach(section=>{
+   section.hidden=!section.querySelector("[data-lesson-card]:not([hidden])");
+  });
+ };
  if($("#logout"))$("#logout").onclick=()=>{save();me=null;want="";write("cpp-session",null);st=load();location.hash="home";render()};
  if($("#auth"))$("#auth").onsubmit=e=>{e.preventDefault();submit(page=="register",e.target)};
  $("#theme").onclick=()=>{st.theme=dark?"light":"dark";save();render()};
