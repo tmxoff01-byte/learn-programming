@@ -320,6 +320,7 @@ nav .right{flex:0 0 auto}
 <body>
 <header><nav id="nav"></nav></header>
 <main id="main"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ===== TARKIB VA TARJIMALAR (tartib: uz, ru, en) ===== */
 const R=String.raw, T=(uz,ru,en)=>[uz,ru,en];
@@ -357,7 +358,7 @@ eSame:T("Parollar bir xil emas.","Пароли не совпадают.","Passwo
 eTaken:T("Bu login band. Boshqasini tanlang.","Этот логин занят.","That username is taken."),
 eWrong:T("Login yoki parol noto‘g‘ri.","Неверный логин или пароль.","Wrong username or password."),
 eStore:T("Brauzer ma’lumot saqlashga ruxsat bermayapti.","Браузер не разрешает сохранять данные.","Your browser is blocking storage."),
-local:T("Akkaunt faqat shu qurilma va brauzerda saqlanadi. Muhim parolingizni ishlatmang.","Аккаунт хранится только в этом браузере на этом устройстве. Не используйте важный пароль.","Your account is stored only in this browser on this device. Don’t reuse an important password."),
+local:T("Akkaunt va taraqqiyot serverda saqlanadi. Parolni tiklab bo‘lmaydi, uni eslab qoling.","Аккаунт и прогресс хранятся на сервере. Пароль восстановить нельзя, запомните его.","Your account and progress are stored on a server. The password can’t be recovered, so remember it."),
 have:T("Akkauntingiz bormi?","Уже есть аккаунт?","Already have an account?"),no:T("Akkauntingiz yo‘qmi?","Нет аккаунта?","No account yet?"),
 free:T("Darslarni ochish uchun akkaunt yarating. Qayerda to‘xtaganingiz saqlanib qoladi.","Создайте аккаунт, чтобы открыть уроки. Ваш прогресс сохранится.","Create an account to open the lessons. Your progress is saved."),
 h1:T("Darsni o‘qing","Читайте урок","Read the lesson"),p1:T("Har bir mavzu sodda tilda, kod namunasi va natijasi bilan.","Каждая тема простыми словами, с примером кода и результатом.","Each topic in plain words, with sample code and its output."),
@@ -815,42 +816,63 @@ const write=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(
 const fresh=()=>({done:[],code:{},log:[],last:"",v:2});
 const migrate=o=>{if(!o.v){const w=n=>n===0?1:n===1?0:n;o.done=(o.done||[]).map(w);const c={};for(const k in o.code)c[w(+k)]=o.code[k];o.code=c;o.v=2}return o};
 let pref={lang:0,size:100,...read("cpp",{}),...read("cpp-pref",{})};
-let users=read("cpp-users",{}), me=read("cpp-session",null), want="";
-if(!me||!Object.hasOwn(users,me))me=null;
+const sb=window.supabase?window.supabase.createClient("https://ioqpcthxineaobyxdgdi.supabase.co","sb_publishable_KnN4B6HKln0fe19OG6PUJQ_DL2FZyaw"):null;
+let users={}, me=null, uid=null, want="", timer;
 const load=()=>({...fresh(),...(me?users[me].data:{}),lang:pref.lang,size:pref.size,theme:pref.theme});
 let st=load();
+const flush=async()=>{
+ clearTimeout(timer);
+ if(!uid)return;
+ const {error}=await sb.from("profiles").update({data:users[me].data}).eq("id",uid);
+ if(error)console.error(error);
+};
 const save=()=>{
  pref={lang:st.lang,size:st.size,theme:st.theme};write("cpp-pref",pref);
  if(!me)return;
- users=read("cpp-users",users);
- if(Object.hasOwn(users,me)){const {lang,size,theme,...data}=st;users[me].data=data;write("cpp-users",users)}
+ const {lang,size,theme,...data}=st;
+ users[me].data=data;
+ clearTimeout(timer);timer=setTimeout(flush,800);
 };
 const note=(type,i)=>{const l=st.log[0];if(l&&l[1]==type&&l[2]==i)return;st.log=[[Date.now(),type,i],...st.log].slice(0,50);save()};
-const hash=async(pw,salt)=>{
- const txt=salt+":"+pw;
- if(!crypto.subtle){let h=2166136261;for(const c of txt)h=Math.imul(h^c.codePointAt(0),16777619);return "f"+(h>>>0).toString(16)}
- return [...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)))].map(n=>n.toString(16).padStart(2,"0")).join("");
-};
-const enter=user=>{me=user;write("cpp-session",me);st=load();const to=want||"home";want="";location.hash=to};
+addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flush()});
+async function loadUser(session){
+ if(!session)return;
+ const u=session.user, username=u.email.split("@")[0];
+ let {data:row,error}=await sb.from("profiles").select("name,data").eq("id",u.id).maybeSingle();
+ if(error)throw error;
+ if(!row){
+  row={name:u.user_metadata.name||username,data:fresh()};
+  const res=await sb.from("profiles").insert({id:u.id,username,...row});
+  if(res.error)throw res.error;
+ }
+ row.data={...fresh(),...row.data};
+ uid=u.id;me=username;users={[me]:row};st=load();
+}
 async function submit(reg,f){
- const v=n=>f.elements[n].value, user=v("user").trim().toLowerCase(), pw=v("pass"), fail=k=>f.querySelector(".err").textContent=t(k);
- users=read("cpp-users",{});
+ const v=n=>f.elements[n].value, user=v("user").trim().toLowerCase(), pw=v("pass");
+ const show=m=>f.querySelector(".err").textContent=m, fail=k=>show(t(k));
  if(reg){
   if(!v("name").trim())return fail("eName");
   if(!/^[a-z][a-z0-9_.]{2,23}$/.test(user))return fail("eUser");
   if(pw.length<6)return fail("ePass");
   if(pw!==v("pass2"))return fail("eSame");
-  if(Object.hasOwn(users,user))return fail("eTaken");
-  const salt=[...crypto.getRandomValues(new Uint8Array(12))].join("."), old=read("cpp",null);
-  const data={...fresh(),...(old&&!Object.keys(users).length?migrate(old):{})};
-  delete data.lang;delete data.size;delete data.theme;
-  users[user]={name:v("name").trim(),salt,hash:await hash(pw,salt),data};
-  if(!write("cpp-users",users))return fail("eStore");
-  write("cpp",null);
- }else if(!Object.hasOwn(users,user)||users[user].hash!==await hash(pw,users[user].salt))return fail("eWrong");
- enter(user);
+ }
+ if(!sb)return show("Supabase yuklanmadi. Internetni tekshirib, sahifani yangilang.");
+ const cred={email:user+"@cppnoldan.example.com",password:pw};
+ try{
+  const {data,error}=reg
+   ?await sb.auth.signUp({...cred,options:{data:{name:v("name").trim()}}})
+   :await sb.auth.signInWithPassword(cred);
+  if(error){
+   if(error.code=="user_already_exists")return fail("eTaken");
+   if(error.code=="invalid_credentials")return fail("eWrong");
+   return show(error.message);
+  }
+  if(!data.session)return show("Supabase sozlamalarida “Confirm email” ni o‘chiring.");
+  await loadUser(data.session);
+ }catch(e){return show(e.message)}
+ const to=want||"home";want="";location.hash=to;
 }
-addEventListener("storage",e=>{if(e.key=="cpp-session")location.reload()});
 const $=s=>document.querySelector(s), t=k=>UI[k][st.lang], x=a=>a[st.lang];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 /* C++ kodini ranglarga bo‘lish */
@@ -935,7 +957,7 @@ function render(){
    section.hidden=!section.querySelector("[data-lesson-card]:not([hidden])");
   });
  };
- if($("#logout"))$("#logout").onclick=()=>{save();me=null;want="";write("cpp-session",null);st=load();location.hash="home";render()};
+ if($("#logout"))$("#logout").onclick=async()=>{await flush();if(sb)await sb.auth.signOut({scope:"local"});me=uid=null;users={};want="";st=load();location.hash="home";render()};
  if($("#auth"))$("#auth").onsubmit=e=>{e.preventDefault();submit(page=="register",e.target)};
  $("#theme").onclick=()=>{st.theme=dark?"light":"dark";save();render()};
  $("#lang").onchange=e=>{st.lang=+e.target.value;save();render()};
@@ -989,7 +1011,7 @@ function render(){
  };
 }
 onhashchange=()=>{const go=()=>{render();scrollTo({top:0,behavior:"instant"})};{if(!document.startViewTransition)return go();const v=document.startViewTransition(go);v.ready.catch(()=>{});v.finished.catch(()=>{})}};
-render();
+(sb?sb.auth.getSession().then(({data})=>loadUser(data.session)):Promise.resolve()).catch(console.error).finally(render);
 </script>
 </body>
 </html>
