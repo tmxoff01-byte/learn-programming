@@ -320,15 +320,14 @@ nav .right{flex:0 0 auto}
 <body>
 <header><nav id="nav"></nav></header>
 <main id="main"></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ===== TARKIB VA TARJIMALAR (tartib: uz, ru, en) ===== */
 const R=String.raw, T=(uz,ru,en)=>[uz,ru,en];
 const P=b=>"#include <iostream>\nusing namespace std;\n\nint main() {\n"+b+"\n    return 0;\n}";
 const UI={
 home:T("Bosh sahifa","Главная","Home"),course:T("Kurs","Курс","Course"),practice:T("Mashqlar","Задания","Practice"),progress:T("Taraqqiyot","Прогресс","Progress"),settings:T("Sozlamalar","Настройки","Settings"),
-lang:T("Til","Язык","Language"),title:T("C++ ni noldan o‘rganing","Изучайте C++ с нуля","Learn C++ from zero"),
-intro:T("Bu yerda kompyuter asoslaridan boshlab, C++ da sodda masalalarni yechishgacha bosqichma-bosqich o‘rganasiz. Oldindan bilim kerak emas. Xato qilish o‘rganishning bir qismi.","Шаг за шагом: от основ компьютера до решения простых задач на C++. Опыт не нужен. Ошибки — часть обучения.","Go step by step from computer basics to solving simple problems in C++. No experience needed. Mistakes are part of learning."),
+lang:T("Til","Язык","Language"),title:T("C++ ni noldan o‘rganing — g‘oyadan ishlaydigan kodgacha","Изучайте C++ с нуля","Learn C++ from zero"),
+intro:T("C++ ni mutlaqo noldan boshlang: kod qanday ishlashini tushuning, o‘zingiz dastur yozing va masalalarni mustaqil yechishga o‘ting. Har bir mavzu — sodda izoh, jonli kod namunasi va amaliy mashq. Oldindan tajriba shart emas: kichik qadamlar bilan haqiqiy natijaga erishing.","Шаг за шагом: от основ компьютера до решения простых задач на C++. Опыт не нужен. Ошибки — часть обучения.","Go step by step from computer basics to solving simple problems in C++. No experience needed. Mistakes are part of learning."),
 start:T("O‘rganishni boshlash","Начать обучение","Start learning"),
 example:T("Kod namunasi","Пример кода","Example code"),result:T("Kutilgan natija","Ожидаемый результат","Expected output"),task:T("Mashq","Задание","Exercise"),
 check:T("Javobni tekshirish","Проверить ответ","Check answer"),reset:T("Kodni tiklash","Сбросить код","Reset code"),copy:T("Kodni ko‘chirish","Копировать код","Copy code"),
@@ -358,7 +357,7 @@ eSame:T("Parollar bir xil emas.","Пароли не совпадают.","Passwo
 eTaken:T("Bu login band. Boshqasini tanlang.","Этот логин занят.","That username is taken."),
 eWrong:T("Login yoki parol noto‘g‘ri.","Неверный логин или пароль.","Wrong username or password."),
 eStore:T("Brauzer ma’lumot saqlashga ruxsat bermayapti.","Браузер не разрешает сохранять данные.","Your browser is blocking storage."),
-local:T("Akkaunt va taraqqiyot serverda saqlanadi. Parolni tiklab bo‘lmaydi, uni eslab qoling.","Аккаунт и прогресс хранятся на сервере. Пароль восстановить нельзя, запомните его.","Your account and progress are stored on a server. The password can’t be recovered, so remember it."),
+local:T("Akkaunt faqat shu qurilma va brauzerda saqlanadi. Muhim parolingizni ishlatmang.","Аккаунт хранится только в этом браузере на этом устройстве. Не используйте важный пароль.","Your account is stored only in this browser on this device. Don’t reuse an important password."),
 have:T("Akkauntingiz bormi?","Уже есть аккаунт?","Already have an account?"),no:T("Akkauntingiz yo‘qmi?","Нет аккаунта?","No account yet?"),
 free:T("Darslarni ochish uchun akkaunt yarating. Qayerda to‘xtaganingiz saqlanib qoladi.","Создайте аккаунт, чтобы открыть уроки. Ваш прогресс сохранится.","Create an account to open the lessons. Your progress is saved."),
 h1:T("Darsni o‘qing","Читайте урок","Read the lesson"),p1:T("Har bir mavzu sodda tilda, kod namunasi va natijasi bilan.","Каждая тема простыми словами, с примером кода и результатом.","Each topic in plain words, with sample code and its output."),
@@ -507,21 +506,21 @@ Q("Dasturni ishga tushiring. Windowsda birinchi, macOS/Linuxda ikkinchi buyruqni
 ];
 /* Qatorma-qator tushuntirish: dars raqami → [kod, izoh] */
 const D={
-0:T("VS Code — kod yozish uchun dastur, g++ esa yozgan C++ kodingizni ishga tushadigan dasturga aylantiradi. Avval ikkalasini tayyorlaymiz, keyin birinchi kichik dasturimizni yozib ko‘ramiz.","VS Code — программа для написания кода, а g++ превращает ваш код C++ в программу, которую можно запустить. Сначала подготовим их, затем напишем первую небольшую программу.","VS Code is where you write code, and g++ turns your C++ code into a program you can run. First we set them up, then write a small first program."),
-1:T("Kompyuter o‘zi nima qilishni bilmaydi — unga buyruqlarni biz yozamiz. Shu buyruqlar ketma-ketligi dastur deyiladi. Dastur odatda birinchi qatordan boshlab pastga qarab ishlaydi.","Компьютер сам не знает, что делать: команды пишем мы. Такая последовательность команд называется программой. Обычно программа выполняет их сверху вниз.","A computer does not know what to do by itself; we write the instructions. A sequence of instructions is a program. It usually runs them from top to bottom."),
-2:T("O‘zgaruvchi — qiymat saqlaydigan nomli quti. Masalan, `int age = 16;` degani `age` nomli qutiga 16 sonini joylash. `int` butun son, `double` kasrli son, `char` bitta belgi, `string` matn, `bool` esa rost yoki yolg‘on qiymatini saqlaydi.","Переменная — именованная коробка для значения. Например, `int age = 16;` означает: положить число 16 в коробку с именем `age`. `int` хранит целые числа, `double` — дробные, `char` — один символ, `string` — текст, `bool` — истину или ложь.","A variable is a named box that stores a value. For example, `int age = 16;` means put the number 16 in a box named `age`. `int` stores whole numbers, `double` decimals, `char` one character, `string` text, and `bool` true or false."),
-3:T("Bu darsda dasturga ma’lumot kiritishni va natijani ekranga chiqarishni o‘rganamiz. `cin` klaviaturadan o‘qiydi, `cout` ekranga yozadi. `>>` qiymatni o‘qishga, `<<` esa chiqarishga xizmat qiladi.","В этом уроке научимся вводить данные и выводить результат. `cin` читает с клавиатуры, `cout` показывает текст на экране. `>>` используется для ввода, `<<` — для вывода.","In this lesson, we learn how to enter data and show results. `cin` reads from the keyboard, and `cout` prints to the screen. `>>` is used for input, and `<<` for output."),
-4:T("`if` dasturga savol berishga imkon beradi: shart to‘g‘rimi yoki yo‘qmi? Shart to‘g‘ri bo‘lsa bir buyruq, noto‘g‘ri bo‘lsa `else` dan keyingi buyruq ishlaydi.","`if` позволяет программе задать вопрос: условие верно или нет? Если условие верно, выполняется одна команда; если нет — команда после `else`.","`if` lets a program ask a question: is a condition true or false? If it is true, one command runs; otherwise the command after `else` runs."),
-5:T("Sikl — bir xil buyruqlarni qayta-qayta bajarish usuli. Masalan, 1 dan 5 gacha sonlarni chiqarish uchun beshta alohida `cout` yozish shart emas: sikl buni o‘zi takrorlaydi.","Цикл — способ повторять одни и те же команды. Например, чтобы вывести числа от 1 до 5, не нужно писать пять отдельных `cout`: цикл повторит команду сам.","A loop repeats the same instructions. For example, to print numbers from 1 to 5, you do not need five separate `cout` statements; a loop repeats the command for you."),
-6:T("Funksiya — alohida ishni bajaradigan, nom berilgan kod bo‘lagi. Uni bir marta yozamiz, keyin kerakli joyda nomi bilan chaqiramiz. Masalan, `twice(4)` funksiyaga 4 ni beradi, u 8 ni qaytaradi.","Функция — именованный кусок кода для отдельной задачи. Мы пишем её один раз, а затем вызываем по имени. Например, `twice(4)` передаёт функции 4, и она возвращает 8.","A function is a named piece of code that does one job. Write it once, then call it by name. For example, `twice(4)` passes 4 to the function, and it returns 8."),
-7:T("Massiv — bir nechta qiymatni bitta nom ostida saqlash usuli. Masalan, `a[0]` birinchi elementni oladi. Muhim: sanash 0 dan boshlanadi, shuning uchun beshta elementning indekslari 0, 1, 2, 3, 4 bo‘ladi. `string` esa matn saqlaydi.","Массив хранит несколько значений под одним именем. Например, `a[0]` обращается к первому элементу. Важно: нумерация начинается с 0, поэтому у пяти элементов индексы 0, 1, 2, 3, 4. `string` хранит текст.","An array stores several values under one name. For example, `a[0]` accesses the first element. Indexing starts at 0, so five elements have indexes 0, 1, 2, 3, and 4. A `string` stores text."),
-8:T("Bir nechta sonning yig‘indisini topish uchun `sum` degan o‘zgaruvchi ochamiz. Avval uni 0 qilamiz, keyin har bir sonni unga qo‘shamiz. Masalan, 2, 3 va 4 kiritilsa, natija 9 bo‘ladi.","Чтобы найти сумму нескольких чисел, создадим переменную `sum`. Сначала запишем в неё 0, затем будем добавлять каждое число. Например, для 2, 3 и 4 результат будет 9.","To add several numbers, create a variable named `sum`. Start it at 0, then add each number to it. For example, the sum of 2, 3, and 4 is 9."),
-9:T("Eng katta sonni topishda birinchi sonni hozircha eng katta deb olamiz. Keyin qolganlarini tekshiramiz. Undan kattaroq son uchrasa, javobni yangilaymiz.","Чтобы найти самое большое число, сначала считаем первое число максимальным. Затем проверяем остальные. Если встречается число больше, обновляем ответ.","To find the largest number, first treat the first number as the largest. Then check the others. Whenever a larger number appears, update the answer."),
-10:T("Sonni 2 ga bo‘lganda qoldiq 0 chiqsa, u juft bo‘ladi. Qoldiq 1 chiqsa, toq bo‘ladi. `%` belgisi bo‘lishdan qolgan qoldiqni topadi.","Если при делении числа на 2 остаток равен 0, число чётное. Если остаток равен 1, оно нечётное. Знак `%` находит остаток от деления.","If dividing a number by 2 leaves remainder 0, the number is even. If the remainder is 1, it is odd. The `%` sign finds the remainder."),
-11:T("Faktorial — 1 dan berilgan songacha bo‘lgan barcha sonlarni ko‘paytirish. Masalan, `5! = 1 × 2 × 3 × 4 × 5 = 120`. Faktorial tez kattalashadi, shuning uchun katta javob uchun `long long` kerak bo‘lishi mumkin.","Факториал — произведение всех чисел от 1 до заданного числа. Например, `5! = 1 × 2 × 3 × 4 × 5 = 120`. Факториал быстро растёт, поэтому для большого ответа может понадобиться `long long`.","A factorial is the product of all numbers from 1 to the given number. For example, `5! = 1 × 2 × 3 × 4 × 5 = 120`. Factorials grow quickly, so a large answer may need `long long`."),
-12:T("Tub son — 1 dan katta bo‘lib, faqat 1 ga va o‘ziga bo‘linadigan son. Masalan, 7 tub, 8 esa tub emas, chunki 2 ga bo‘linadi. Hamma sonlarni tekshirish shart emas: kvadrat ildizigacha tekshirish yetadi.","Простое число больше 1 и делится только на 1 и само себя. Например, 7 — простое, а 8 — нет, потому что делится на 2. Не нужно проверять все числа до него: достаточно проверить до квадратного корня.","A prime number is greater than 1 and is divisible only by 1 and itself. For example, 7 is prime, but 8 is not because it is divisible by 2. You do not need to test every number up to it; checking up to its square root is enough."),
-13:T("Qidirilayotgan qiymatni topish uchun massivni boshidan oxirigacha ko‘ramiz. Har bir elementni tekshiramiz. Topilsa indeksini saqlaymiz; topilmasa `-1` qoldiramiz.","Чтобы найти значение, просматриваем массив от начала до конца. Проверяем каждый элемент. Если нашли, сохраняем его индекс; если нет — оставляем `-1`.","To find a value, scan the array from beginning to end. Check each element. If it is found, store its index; otherwise leave `-1`."),
-14:T("Masala yechishdan oldin uch narsani aniqlang: bizga nima berilgan, nimani topish kerak va sonlar qanchagacha katta bo‘lishi mumkin. Keyin kichik misolni qo‘lda yeching, qadamlarni yozing va kodni tekshiring.","Перед решением задачи выясните три вещи: что дано, что нужно найти и насколько большими могут быть числа. Затем решите маленький пример вручную, запишите шаги и проверьте код.","Before solving a problem, identify three things: what is given, what must be found, and how large the numbers can be. Then solve a small example by hand, write the steps, and test the code."),
+0:T("VS Code — kod yozadigan ish maydoningiz, g++ esa shu kodni kompyuter tushunadigan va ishga tushira oladigan dasturga aylantiruvchi kompilyator. Buni shunday tasavvur qiling: siz VS Code’da retsept yozasiz, g++ esa uni tayyor taomga — ishlaydigan dasturga aylantiradi. Avval kerakli vositalarni sozlaymiz, keyin birinchi C++ dasturimizni yaratamiz.","VS Code — программа для написания кода, а g++ превращает ваш код C++ в программу, которую можно запустить. Сначала подготовим их, затем напишем первую небольшую программу.","VS Code is where you write code, and g++ turns your C++ code into a program you can run. First we set them up, then write a small first program."),
+1:T("Dasturlash — kompyuterga aniq va tushunarli ko‘rsatmalar berish san’ati. Kompyuter o‘zi taxmin qilmaydi: nima qilishini, qaysi tartibda bajarishini biz yozamiz. Shu ko‘rsatmalar to‘plami **dastur** deyiladi. Odatda buyruqlar yuqoridan pastga qarab bajariladi. Demak, birinchi qadam — kompyuterga eng sodda buyruqni berish.","Компьютер сам не знает, что делать: команды пишем мы. Такая последовательность команд называется программой. Обычно программа выполняет их сверху вниз.","A computer does not know what to do by itself; we write the instructions. A sequence of instructions is a program. It usually runs them from top to bottom."),
+2:T("O‘zgaruvchini ma’lumot saqlanadigan nomli quti deb tasavvur qiling. Masalan, `int age = 16;` qatori `age` nomli quti yaratib, ichiga 16 ni joylaydi. `int` — butun sonlar, `double` — kasrli sonlar, `char` — bitta belgi, `string` — matn, `bool` — `true` yoki `false` qiymatlari uchun. To‘g‘ri tur tanlash muhim: u qanday ma’lumot saqlashimizni va u bilan nimalar qilishimiz mumkinligini belgilaydi.","Переменная — именованная коробка для значения. Например, `int age = 16;` означает: положить число 16 в коробку с именем `age`. `int` хранит целые числа, `double` — дробные, `char` — один символ, `string` — текст, `bool` — истину или ложь.","A variable is a named box that stores a value. For example, `int age = 16;` means put the number 16 in a box named `age`. `int` stores whole numbers, `double` decimals, `char` one character, `string` text, and `bool` true or false."),
+3:T("Dastur faqat tayyor qiymatlar bilan ishlamaydi — u foydalanuvchidan ham ma’lumot olishi mumkin. C++ da `cin` klaviaturadan qiymat o‘qiydi, `cout` esa natijani ekranga chiqaradi. `cin >> a;` — kiritilgan qiymatni `a` ga joylaydi; `cout << a;` — `a` dagi qiymatni ko‘rsatadi. Esda tuting: `>>` — kiritish tomonga, `<<` — chiqarish tomonga ishlaydi.","В этом уроке научимся вводить данные и выводить результат. `cin` читает с клавиатуры, `cout` показывает текст на экране. `>>` используется для ввода, `<<` — для вывода.","In this lesson, we learn how to enter data and show results. `cin` reads from the keyboard, and `cout` prints to the screen. `>>` is used for input, and `<<` for output."),
+4:T("Dastur ba’zan vaziyatga qarab turlicha qaror qilishi kerak. Masalan: yosh 18 yoki undan kattami? Bunday tanlov uchun `if` ishlatiladi. Shart `true` bo‘lsa, `if` ichidagi kod bajariladi; aks holda `else` qismiga o‘tiladi. Shartlarni `>`, `<`, `>=`, `<=`, `==` va `!=` kabi taqqoslash operatorlari bilan yozamiz. Ya’ni `if` — dasturingizga qaror qabul qilish imkonini beradigan vosita.","`if` позволяет программе задать вопрос: условие верно или нет? Если условие верно, выполняется одна команда; если нет — команда после `else`.","`if` lets a program ask a question: is a condition true or false? If it is true, one command runs; otherwise the command after `else` runs."),
+5:T("Bir xil buyruqni o‘nlab marta yozish shart emas. Sikl (loop) bitta kod bo‘lagini kerakli marta takrorlaydi. Masalan, 1 dan 100 gacha sonlarni chiqarish uchun 100 ta `cout` yozish o‘rniga `for` siklidan foydalanamiz. `for` odatda uch qismdan iborat: boshlang‘ich qiymat, davom etish sharti va har aylanishdan keyingi o‘zgarish. Shart yolg‘on bo‘lganda sikl to‘xtaydi.","Цикл — способ повторять одни и те же команды. Например, чтобы вывести числа от 1 до 5, не нужно писать пять отдельных `cout`: цикл повторит команду сам.","A loop repeats the same instructions. For example, to print numbers from 1 to 5, you do not need five separate `cout` statements; a loop repeats the command for you."),
+6:T("Funksiya — ma’lum bir vazifani bajaradigan, nom berilgan va qayta ishlatish mumkin bo‘lgan kod bo‘lagi. Masalan, sonni ikki baravar qiladigan `twice(x)` funksiyasini bir marta yozasiz, keyin uni istalgan joyda chaqirasiz. Funksiyaga qiymat uzatish mumkin (parametr), u esa natijani `return` orqali qaytarishi mumkin. Katta dasturni kichik vazifalarga ajratish kodni tushunish, tekshirish va qayta ishlatishni ancha osonlashtiradi.","Функция — именованный кусок кода для отдельной задачи. Мы пишем её один раз, а затем вызываем по имени. Например, `twice(4)` передаёт функции 4, и она возвращает 8.","A function is a named piece of code that does one job. Write it once, then call it by name. For example, `twice(4)` passes 4 to the function, and it returns 8."),
+7:T("Bir xil turdagi ko‘plab qiymatlarni alohida o‘zgaruvchilarda saqlash noqulay. Massiv ularni bitta nom ostida ketma-ket joylashtiradi: masalan, `int a[5]` beshta butun son uchun joy ajratadi. C++ da indekslash **0 dan boshlanadi**: birinchi element `a[0]`, ikkinchisi `a[1]`, oxirgisi `a[4]`. Indeks chegarasidan chiqmaslik juda muhim. Matn bilan ishlashda esa `string` turidan foydalanamiz.","Массив хранит несколько значений под одним именем. Например, `a[0]` обращается к первому элементу. Важно: нумерация начинается с 0, поэтому у пяти элементов индексы 0, 1, 2, 3, 4. `string` хранит текст.","An array stores several values under one name. For example, `a[0]` accesses the first element. Indexing starts at 0, so five elements have indexes 0, 1, 2, 3, and 4. A `string` stores text."),
+8:T("Yig‘indi topish — massiv bilan ishlashdagi eng ko‘p uchraydigan vazifalardan biri. Buning uchun `sum` o‘zgaruvchisini 0 dan boshlaymiz va har bir elementni unga qo‘shib boramiz. Masalan, `[2, 3, 4]` uchun jarayon `0 → 2 → 5 → 9` ko‘rinishida bo‘ladi. Oxirida `sum` barcha elementlar yig‘indisini saqlaydi. Bu usul bitta o‘tishda ishlaydi, shuning uchun uning vaqt murakkabligi `O(n)`.","Чтобы найти сумму нескольких чисел, создадим переменную `sum`. Сначала запишем в неё 0, затем будем добавлять каждое число. Например, для 2, 3 и 4 результат будет 9.","To add several numbers, create a variable named `sum`. Start it at 0, then add each number to it. For example, the sum of 2, 3, and 4 is 9."),
+9:T("Eng katta elementni topish uchun avval birinchi elementni vaqtinchalik maksimum deb olamiz. Keyin massivning qolgan qismini birma-bir tekshiramiz: joriy element maksimumdan katta bo‘lsa, maksimumni yangilaymiz. Masalan, `[4, 9, 2, 7]` ketma-ketligida javob avval 4, keyin 9 bo‘ladi va oxirigacha 9 bo‘lib qoladi. Muhim qoida: boshlang‘ich maksimumni 0 emas, massivning birinchi elementidan olish manfiy sonlar bo‘lganda ham to‘g‘ri ishlashni ta’minlaydi.","Чтобы найти самое большое число, сначала считаем первое число максимальным. Затем проверяем остальные. Если встречается число больше, обновляем ответ.","To find the largest number, first treat the first number as the largest. Then check the others. Whenever a larger number appears, update the answer."),
+10:T("Sonning juft yoki toqligini tekshirish uchun uni 2 ga bo‘lgandagi qoldiqni ko‘ramiz. C++ dagi `%` operatori aynan shu qoldiqni beradi: `n % 2 == 0` bo‘lsa — juft, aks holda — toq. Masalan, `8 % 2 = 0`, `7 % 2 = 1`. Bu kichik operator ko‘plab masalalarda, masalan, indekslarni navbatma-navbat tanlash yoki bo‘linuvchanlikni tekshirishda juda qo‘l keladi.","Если при делении числа на 2 остаток равен 0, число чётное. Если остаток равен 1, оно нечётное. Знак `%` находит остаток от деления.","If dividing a number by 2 leaves remainder 0, the number is even. If the remainder is 1, it is odd. The `%` sign finds the remainder."),
+11:T("Faktorial — 1 dan berilgan `n` gacha bo‘lgan musbat butun sonlarning ko‘paytmasi. U `n!` deb yoziladi: `5! = 1 × 2 × 3 × 4 × 5 = 120`. Dasturda buni sikl yordamida hisoblaymiz: natijani 1 dan boshlaymiz va har bir sonni ketma-ket ko‘paytiramiz. Faktorial juda tez o‘sadi, shu sababli `int` sig‘imi tez tugashi mumkin. Kattaroq qiymatlar uchun `long long` ishlating va chegaralarni oldindan tekshiring.","Факториал — произведение всех чисел от 1 до заданного числа. Например, `5! = 1 × 2 × 3 × 4 × 5 = 120`. Факториал быстро растёт, поэтому для большого ответа может понадобиться `long long`.","A factorial is the product of all numbers from 1 to the given number. For example, `5! = 1 × 2 × 3 × 4 × 5 = 120`. Factorials grow quickly, so a large answer may need `long long`."),
+12:T("Tub son — 1 dan katta bo‘lib, faqat 1 ga va o‘ziga qoldiqsiz bo‘linadigan son. Masalan, 2, 3, 5 va 7 tub; 8 esa 2 ga bo‘lingani uchun tub emas. Tekshirishda `n` gacha bo‘lgan barcha sonlarni ko‘rish shart emas: `sqrt(n)` gacha tekshirish kifoya. Sababi, agar `n` murakkab bo‘lsa, uning ko‘paytuvchilaridan kamida bittasi kvadrat ildizidan katta bo‘lmaydi. Yana bir muhim holat: 1 tub son hisoblanmaydi.","Простое число больше 1 и делится только на 1 и само себя. Например, 7 — простое, а 8 — нет, потому что делится на 2. Не нужно проверять все числа до него: достаточно проверить до квадратного корня.","A prime number is greater than 1 and is divisible only by 1 and itself. For example, 7 is prime, but 8 is not because it is divisible by 2. You do not need to test every number up to it; checking up to its square root is enough."),
+13:T("Chiziqli qidiruv (linear search) — kerakli qiymatni massivdan topishning eng sodda usuli. Birinchi elementdan boshlaymiz va har bir elementni `x` bilan solishtiramiz. Mos qiymat topilsa, uning indeksini qaytaramiz; oxirigacha topilmasa, `-1` javobini beramiz. Usul saralangan massivni talab qilmaydi, lekin eng yomon holatda barcha `n` ta elementni ko‘radi. Shuning uchun vaqt murakkabligi `O(n)`.","Чтобы найти значение, просматриваем массив от начала до конца. Проверяем каждый элемент. Если нашли, сохраняем его индекс; если нет — оставляем `-1`.","To find a value, scan the array from beginning to end. Check each element. If it is found, store its index; otherwise leave `-1`."),
+14:T("Masalani kodlashdan oldin uni tushunib olish — yechimning yarmi. Avval uch savolga javob bering: **nima berilgan?**, **nimani topish kerak?**, **cheklovlar qanday?** Keyin kichik misolni qo‘lda yechib, algoritm qadamlarini yozing. Shundan keyingina kodga o‘ting. Oxirida oddiy holatlar, eng kichik va eng katta qiymatlar, takroriy elementlar kabi chekka testlarni tekshiring. Shunday tartib xatolarni erta topishga yordam beradi.","Перед решением задачи выясните три вещи: что дано, что нужно найти и насколько большими могут быть числа. Затем решите маленький пример вручную, запишите шаги и проверьте код.","Before solving a problem, identify three things: what is given, what must be found, and how large the numbers can be. Then solve a small example by hand, write the steps, and test the code."),
 
 };
 const M={
@@ -816,63 +815,42 @@ const write=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(
 const fresh=()=>({done:[],code:{},log:[],last:"",v:2});
 const migrate=o=>{if(!o.v){const w=n=>n===0?1:n===1?0:n;o.done=(o.done||[]).map(w);const c={};for(const k in o.code)c[w(+k)]=o.code[k];o.code=c;o.v=2}return o};
 let pref={lang:0,size:100,...read("cpp",{}),...read("cpp-pref",{})};
-const sb=window.supabase?window.supabase.createClient("https://ioqpcthxineaobyxdgdi.supabase.co","sb_publishable_KnN4B6HKln0fe19OG6PUJQ_DL2FZyaw"):null;
-let users={}, me=null, uid=null, want="", timer;
+let users=read("cpp-users",{}), me=read("cpp-session",null), want="";
+if(!me||!Object.hasOwn(users,me))me=null;
 const load=()=>({...fresh(),...(me?users[me].data:{}),lang:pref.lang,size:pref.size,theme:pref.theme});
 let st=load();
-const flush=async()=>{
- clearTimeout(timer);
- if(!uid)return;
- const {error}=await sb.from("profiles").update({data:users[me].data}).eq("id",uid);
- if(error)console.error(error);
-};
 const save=()=>{
  pref={lang:st.lang,size:st.size,theme:st.theme};write("cpp-pref",pref);
  if(!me)return;
- const {lang,size,theme,...data}=st;
- users[me].data=data;
- clearTimeout(timer);timer=setTimeout(flush,800);
+ users=read("cpp-users",users);
+ if(Object.hasOwn(users,me)){const {lang,size,theme,...data}=st;users[me].data=data;write("cpp-users",users)}
 };
 const note=(type,i)=>{const l=st.log[0];if(l&&l[1]==type&&l[2]==i)return;st.log=[[Date.now(),type,i],...st.log].slice(0,50);save()};
-addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flush()});
-async function loadUser(session){
- if(!session)return;
- const u=session.user, username=u.email.split("@")[0];
- let {data:row,error}=await sb.from("profiles").select("name,data").eq("id",u.id).maybeSingle();
- if(error)throw error;
- if(!row){
-  row={name:u.user_metadata.name||username,data:fresh()};
-  const res=await sb.from("profiles").insert({id:u.id,username,...row});
-  if(res.error)throw res.error;
- }
- row.data={...fresh(),...row.data};
- uid=u.id;me=username;users={[me]:row};st=load();
-}
+const hash=async(pw,salt)=>{
+ const txt=salt+":"+pw;
+ if(!crypto.subtle){let h=2166136261;for(const c of txt)h=Math.imul(h^c.codePointAt(0),16777619);return "f"+(h>>>0).toString(16)}
+ return [...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)))].map(n=>n.toString(16).padStart(2,"0")).join("");
+};
+const enter=user=>{me=user;write("cpp-session",me);st=load();const to=want||"home";want="";location.hash=to};
 async function submit(reg,f){
- const v=n=>f.elements[n].value, user=v("user").trim().toLowerCase(), pw=v("pass");
- const show=m=>f.querySelector(".err").textContent=m, fail=k=>show(t(k));
+ const v=n=>f.elements[n].value, user=v("user").trim().toLowerCase(), pw=v("pass"), fail=k=>f.querySelector(".err").textContent=t(k);
+ users=read("cpp-users",{});
  if(reg){
   if(!v("name").trim())return fail("eName");
   if(!/^[a-z][a-z0-9_.]{2,23}$/.test(user))return fail("eUser");
   if(pw.length<6)return fail("ePass");
   if(pw!==v("pass2"))return fail("eSame");
- }
- if(!sb)return show("Supabase yuklanmadi. Internetni tekshirib, sahifani yangilang.");
- const cred={email:user+"@cppnoldan.example.com",password:pw};
- try{
-  const {data,error}=reg
-   ?await sb.auth.signUp({...cred,options:{data:{name:v("name").trim()}}})
-   :await sb.auth.signInWithPassword(cred);
-  if(error){
-   if(error.code=="user_already_exists")return fail("eTaken");
-   if(error.code=="invalid_credentials")return fail("eWrong");
-   return show(error.message);
-  }
-  if(!data.session)return show("Supabase sozlamalarida “Confirm email” ni o‘chiring.");
-  await loadUser(data.session);
- }catch(e){return show(e.message)}
- const to=want||"home";want="";location.hash=to;
+  if(Object.hasOwn(users,user))return fail("eTaken");
+  const salt=[...crypto.getRandomValues(new Uint8Array(12))].join("."), old=read("cpp",null);
+  const data={...fresh(),...(old&&!Object.keys(users).length?migrate(old):{})};
+  delete data.lang;delete data.size;delete data.theme;
+  users[user]={name:v("name").trim(),salt,hash:await hash(pw,salt),data};
+  if(!write("cpp-users",users))return fail("eStore");
+  write("cpp",null);
+ }else if(!Object.hasOwn(users,user)||users[user].hash!==await hash(pw,users[user].salt))return fail("eWrong");
+ enter(user);
 }
+addEventListener("storage",e=>{if(e.key=="cpp-session")location.reload()});
 const $=s=>document.querySelector(s), t=k=>UI[k][st.lang], x=a=>a[st.lang];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 /* C++ kodini ranglarga bo‘lish */
@@ -957,7 +935,7 @@ function render(){
    section.hidden=!section.querySelector("[data-lesson-card]:not([hidden])");
   });
  };
- if($("#logout"))$("#logout").onclick=async()=>{await flush();if(sb)await sb.auth.signOut({scope:"local"});me=uid=null;users={};want="";st=load();location.hash="home";render()};
+ if($("#logout"))$("#logout").onclick=()=>{save();me=null;want="";write("cpp-session",null);st=load();location.hash="home";render()};
  if($("#auth"))$("#auth").onsubmit=e=>{e.preventDefault();submit(page=="register",e.target)};
  $("#theme").onclick=()=>{st.theme=dark?"light":"dark";save();render()};
  $("#lang").onchange=e=>{st.lang=+e.target.value;save();render()};
@@ -1011,7 +989,7 @@ function render(){
  };
 }
 onhashchange=()=>{const go=()=>{render();scrollTo({top:0,behavior:"instant"})};{if(!document.startViewTransition)return go();const v=document.startViewTransition(go);v.ready.catch(()=>{});v.finished.catch(()=>{})}};
-(sb?sb.auth.getSession().then(({data})=>loadUser(data.session)):Promise.resolve()).catch(console.error).finally(render);
+render();
 </script>
 </body>
 </html>
