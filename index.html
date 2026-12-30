@@ -467,6 +467,37 @@ nav .right{flex:0 0 auto}
 /* Keep every explanation comfortable to read at narrow widths. */
 .deep-topics p,.line-notes article p{text-wrap:pretty;overflow-wrap:anywhere}
 @media(max-width:700px){.deep-topics{gap:.8rem}.deep-topics article{padding:1.05rem}.line-notes{gap:.75rem}.line-notes article{padding:.9rem}}
+
+
+/* Inline code tokens: clean, readable chips instead of raw backticks. */
+.inline-token,p code,h3 code{
+  display:inline;
+  padding:.12em .48em .16em;
+  margin:0 .055em;
+  border:1px solid color-mix(in srgb,var(--ac) 34%,var(--line));
+  border-radius:.5em;
+  background:color-mix(in srgb,var(--ac) 10%,var(--card));
+  color:color-mix(in srgb,var(--ac) 84%,var(--ink));
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.88em;
+  font-weight:760;
+  letter-spacing:-.035em;
+  line-height:1.65;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  vertical-align:baseline;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--ac) 16%,transparent);
+}
+:root[data-theme=dark] .inline-token,:root[data-theme=dark] p code,:root[data-theme=dark] h3 code{
+  background:color-mix(in srgb,var(--ac) 17%,var(--card));
+  color:#dedaff;
+  border-color:color-mix(in srgb,var(--ac) 43%,var(--line));
+}
+@media(max-width:480px){
+  .inline-token,p code,h3 code{padding:.1em .4em .13em;font-size:.86em}
+}
 </style>
 </head>
 <body>
@@ -705,6 +736,8 @@ async function submit(reg,f){
 addEventListener("storage",e=>{if(e.key=="cpp-session")location.reload()});
 const $=s=>document.querySelector(s), t=k=>UI[k][st.lang], x=a=>a[st.lang];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+/* Inline C++ terms are rendered as clean code chips, without visible backticks. */
+const prettyText=a=>x(a).replace(/`([^`\n]+)`/g,(_,token)=>`<code class="inline-token">${esc(token)}</code>`);
 /* C++ kodini ranglarga bo‘lish */
 const words=s=>new Set(s.split(" "));
 const KW=words("int double float char bool void long short unsigned signed auto const static struct class public private protected namespace using true false nullptr sizeof new delete template typename virtual enum");
@@ -734,9 +767,9 @@ const starter=i=>{
  return i==1?P("    "):i==4?P("    int x = -3;\n    "):[0,1,4,7,8,9,10,11,12,13].includes(i)?L[i].c:i==6?L[6].c:P(i==14?"    int a, b;\n":"    ");
 };
 const dl=()=>`<a class="btn main" href="https://code.visualstudio.com/Download" target="_blank" rel="noopener">${t("dl")}</a>`;
-const steps=a=>"<ol>"+a.map(q=>`<li>${esc(x(q[0]))}${q[1]?`<pre>${esc(q[1])}</pre>`:""}</li>`).join("")+"</ol>";
-const deepTopics=i=>{const simple=SIMPLE[i]||[];const a=[...(i===30?simple:[...simple.slice(-1),...simple.slice(0,-1)]),...(TOPICS[i]||[])];return a.length?`<div class="deep-topics">${a.map(([h,p])=>`<article><h3>${x(h)}</h3><p>${x(p)}</p></article>`).join("")}</div>`:""};
-const lineNotes=i=>M[i]?(()=>{const boiler=new Set(["using namespace std;","int main()","int main() {","return 0;"]);const rows=i===0?M[i]:M[i].filter(m=>!boiler.has(m[0])&&(!m[0].startsWith("#include")||[15,29,30,31].includes(i)));return `<h2>${t("lines")}</h2><div class="line-notes">${rows.map(m=>`<article><code>${esc(m[0])}</code><p>${x(m[1])}</p></article>`).join("")}</div>`})():"";
+const steps=a=>"<ol>"+a.map(q=>`<li>${prettyText(q[0])}${q[1]?`<pre>${esc(q[1])}</pre>`:""}</li>`).join("")+"</ol>";
+const deepTopics=i=>{const simple=SIMPLE[i]||[];const a=[...(i===30?simple:[...simple.slice(-1),...simple.slice(0,-1)]),...(TOPICS[i]||[])];return a.length?`<div class="deep-topics">${a.map(([h,p])=>`<article><h3>${prettyText(h)}</h3><p>${prettyText(p)}</p></article>`).join("")}</div>`:""};
+const lineNotes=i=>M[i]?(()=>{const boiler=new Set(["using namespace std;","int main()","int main() {","return 0;"]);const rows=i===0?M[i]:M[i].filter(m=>!boiler.has(m[0])&&(!m[0].startsWith("#include")||[15,29,30,31].includes(i)));return `<h2>${t("lines")}</h2><div class="line-notes">${rows.map(m=>`<article><code>${esc(m[0])}</code><p>${prettyText(m[1])}</p></article>`).join("")}</div>`})():"";
 const bar=()=>`<p>${t("count")}: ${st.done.length} / ${L.length}</p><progress max="${L.length}" value="${st.done.length}" aria-label="${t("progress")}"></progress>`;
 const list=hash=>`<div class="catalog-tools"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" placeholder="${t("search")}" autocomplete="off" aria-label="${t("search")}"></label><span class="catalog-count">${st.done.length} / ${L.length}</span></div>`+SEC.map((s,j)=>{const cards=ORDER.map(i=>{const l=L[i];return l.s==j&&!(hash=="task"&&l.setup)?`<li class="${st.done.includes(i)?"ok":""}" data-lesson-card data-title="${esc(x(l.n).toLocaleLowerCase())}"><a href="#${hash}-${i}"><span class="lesson-number">${String(ORDER_POS[i]).padStart(2,"0")}</span><span class="lesson-name">${x(l.n)}</span><span class="lesson-state">${st.done.includes(i)?"✓":"›"}</span></a></li>`:""}).join("");return `<section class="catalog-section"><h2>${x(s)}</h2><ul class="cards">${cards}</ul></section>`}).join("");
 const field=(n,k,type,ac)=>`<label>${t(k)}<input name="${n}" type="${type}" autocomplete="${ac}" required></label>`;
@@ -764,11 +797,11 @@ function render(){
  if((page=="lesson"||page=="task")&&l){
   h=`<h1>${ORDER_POS[i]}. ${x(l.n)}</h1><p><a href="#${active}">${t(active)}</a> / ${x(SEC[l.s])}</p>`;
   if(page=="lesson"){
-   h+=`<section>${l.setup?dl():""}<p>${x(D[i]||l.d)}</p>${deepTopics(i)}`;
+   h+=`<section>${l.setup?dl():""}<p>${prettyText(D[i]||l.d)}</p>${deepTopics(i)}`;
    if(l.setup)h+=OS.map(o=>`<details><summary>${o[0]}</summary>${steps(o[1])}</details>`).join("")+`<h2>${t("first")}</h2>${steps(FIRST)}<h2>${t("example")}</h2><pre>${esc(l.c)}</pre>${lineNotes(0)}<h2>${t("result")}</h2><pre>${esc(l.o)}</pre></section>`;
    else h+=`<h2>${t("example")}</h2><pre>${esc(l.c)}</pre>${lineNotes(i)}<h2>${t("result")}</h2><pre>${esc(l.o)}</pre></section>`;
   }
-  if(!l.setup)h+=`<section><h2>${t("task")}</h2><p>${x(l.q)}</p><div class="ide"><div class="top"><span>main.cpp</span></div><div class="area"><pre id="ln" aria-hidden="true"></pre><div class="code"><pre aria-hidden="true"><code id="hl"></code></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${t("task")}">${esc(st.code[i]??starter(i))}</textarea></div></div><div class="foot"><button id="check">▶ ${t("check")}</button><button id="copy">${t("copy")}</button><button id="reset">${t("reset")}</button></div></div><div id="out" role="status"></div><p>${t("note")}</p><pre>g++ main.cpp -o main\n./main        (Windows: .\\main.exe)</pre></section>`;
+  if(!l.setup)h+=`<section><h2>${t("task")}</h2><p>${prettyText(l.q)}</p><div class="ide"><div class="top"><span>main.cpp</span></div><div class="area"><pre id="ln" aria-hidden="true"></pre><div class="code"><pre aria-hidden="true"><code id="hl"></code></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${t("task")}">${esc(st.code[i]??starter(i))}</textarea></div></div><div class="foot"><button id="check">▶ ${t("check")}</button><button id="copy">${t("copy")}</button><button id="reset">${t("reset")}</button></div></div><div id="out" role="status"></div><p>${t("note")}</p><pre>g++ main.cpp -o main\n./main        (Windows: .\\main.exe)</pre></section>`;
   h+=`<button id="done">${st.done.includes(i)?t("undone"):t("done")}</button><p>${lessonPos>0?`<a class="btn" href="#${page}-${lessonOrder[lessonPos-1]}">${t("prev")}</a>`:""}${lessonPos<lessonOrder.length-1?`<a class="btn" href="#${page}-${lessonOrder[lessonPos+1]}">${t("next")}</a>`:""}</p>`;
  } else if(page=="course") h=`<h1>${t("course")}</h1>${list("lesson")}`;
  else if(page=="practice") h=`<h1>${t("practice")}</h1>${list("task")}`;
@@ -837,7 +870,7 @@ function render(){
   if(!/int\s+main\s*\(/.test(bare))miss.unshift("int main()");
   const br=n("{")!=n("}")||n("(")!=n(")");
   note(!miss.length&&!br?"ok":"fail",i);
-  $("#out").innerHTML=!miss.length&&!br?`<p>${t("ok")}</p>`:`<p><b>${t("hint")}:</b> ${esc(x(l.h))}</p>`+(br?`<p>${t("braces")}</p>`:"")+(miss.length?`<p>${t("missing")} <code>${miss.map(esc).join("</code>, <code>")}</code></p>`:"");
+  $("#out").innerHTML=!miss.length&&!br?`<p>${t("ok")}</p>`:`<p><b>${t("hint")}:</b> ${prettyText(l.h)}</p>`+(br?`<p>${t("braces")}</p>`:"")+(miss.length?`<p>${t("missing")} <code>${miss.map(esc).join("</code>, <code>")}</code></p>`:"");
  };
 }
 onhashchange=()=>{const go=()=>{render();scrollTo({top:0,behavior:"instant"})};{if(!document.startViewTransition)return go();const v=document.startViewTransition(go);v.ready.catch(()=>{});v.finished.catch(()=>{})}};
