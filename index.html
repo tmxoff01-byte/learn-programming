@@ -683,7 +683,6 @@ h:T("Header, `using namespace std;` va `int main()` qismlarini saqlang. Faqat `c
 k:[[/#include\s*<bits\/stdc\+\+\.h>/,"#include <bits/stdc++.h>"],[/using\s+namespace\s+std\s*;/,"using namespace std;"],[/int\s+main\s*\(\s*\)/,"int main()"],[/cout\s*<<\s*"Men C\+\+ o‘rganyapman"/,"cout << ..."]]},
 ];
 L[15]=null;
-st.done=(st.done||[]).filter(i=>i!==15); delete st.code[15]; st.log=(st.log||[]).filter(row=>row[2]!==15); if(/^(lesson|task)-15$/.test(st.last||""))st.last=""; save();
 const TASK_ORDER=ORDER.filter(i=>!L[i].setup&&!L[i].theoryOnly);
 /* O‘rnatish qadamlari: [matn, buyruq] */
 const Q=(uz,ru,en,cmd)=>[T(uz,ru,en),cmd];
@@ -711,6 +710,7 @@ const write=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(
 const fresh=()=>({done:[],code:{},log:[],last:"",v:2});
 const migrate=o=>{if(!o.v){const w=n=>n===0?1:n===1?0:n;o.done=(o.done||[]).map(w);const c={};for(const k in o.code)c[w(+k)]=o.code[k];o.code=c;o.v=2}return o};
 let pref={lang:0,size:100,...read("cpp",{}),...read("cpp-pref",{})};
+if(pref.theme!=="dark"&&pref.theme!=="light")pref.theme="dark";
 let users=read("cpp-users",{}), me=read("cpp-session",null), want="";
 if(!me||!Object.hasOwn(users,me))me=null;
 const load=()=>({...fresh(),...(me?users[me].data:{}),lang:pref.lang,size:pref.size,theme:pref.theme});
@@ -721,6 +721,12 @@ const save=()=>{
  users=read("cpp-users",users);
  if(Object.hasOwn(users,me)){const {lang,size,theme,...data}=st;users[me].data=data;write("cpp-users",users)}
 };
+// Remove obsolete lesson 15 data only after application state has been initialized.
+st.done=(st.done||[]).filter(i=>i!==15);
+delete st.code[15];
+st.log=(st.log||[]).filter(row=>row[2]!==15);
+if(/^(lesson|task)-15$/.test(st.last||""))st.last="";
+save();
 const note=(type,i)=>{const l=st.log[0];if(l&&l[1]==type&&l[2]==i)return;st.log=[[Date.now(),type,i],...st.log].slice(0,50);save()};
 const hash=async(pw,salt)=>{
  const txt=salt+":"+pw;
