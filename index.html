@@ -498,6 +498,18 @@ nav .right{flex:0 0 auto}
 @media(max-width:480px){
   .inline-token,p code,h3 code{padding:.1em .4em .13em;font-size:.86em}
 }
+
+/* Automatic C++ test results */
+.compiler-note{color:var(--mut);font-size:.9rem;line-height:1.65;margin:.8rem 0 0}
+#check:disabled{opacity:.65;cursor:wait}
+.judge-panel{margin-top:.8rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink)}
+.judge-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.7rem}
+.judge-provider{font-size:.76rem;font-weight:750;color:var(--mut);padding:.25rem .55rem;border-radius:99px;background:var(--soft)}
+.judge-tests{display:grid;gap:.45rem}
+.judge-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.55rem .7rem;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:.9rem}
+.judge-state{font-weight:800;font-size:.82rem}
+.judge-state.pass{color:#16a34a}.judge-state.fail,.judge-state.ce,.judge-state.re{color:#dc2626}.judge-state.running{color:var(--ac)}.judge-state.pending,.judge-state.skip{color:var(--mut)}
+.judge-detail{margin:.75rem 0 0;padding:.75rem;border-radius:10px;background:var(--code);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;max-height:15rem;overflow:auto}
 </style>
 </head>
 <body>
@@ -1151,14 +1163,7 @@ function paint(src){
  }
  return out+esc(src.slice(last));
 }
-const starter=i=>{
- if(i===32)return L[32].c;
- if([21,22].includes(i))return "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}";
- if(i===23||i===26)return "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}";
- if(i===24)return "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}";
- if(i===27)return "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}";
- return i==1?P("    "):i==4?P("    int x = -3;\n    "):[0,1,4,7,8,9,10,11,12,13].includes(i)?L[i].c:i==6?L[6].c:P(i==14?"    int a, b;\n":"    ");
-};
+const starter=i=>P("    ");
 const dl=()=>`<a class="btn main" href="https://code.visualstudio.com/Download" target="_blank" rel="noopener">${t("dl")}</a>`;
 const steps=a=>"<ol>"+a.map(q=>`<li>${prettyText(q[0])}${q[1]?`<pre>${esc(q[1])}</pre>`:""}</li>`).join("")+"</ol>";
 // Final cleanup for the input lesson: remove the unwanted note and duplicate card
@@ -1230,7 +1235,7 @@ function render(){
    else if(l.theoryOnly)h+=`</section>`;
    else h+=`<h2>${t("example")}</h2><pre>${esc(l.c)}</pre>${lineNotes(i)}<h2>${t("result")}</h2><pre>${esc(l.o)}</pre></section>`;
   }
-  if(!l.setup&&!l.theoryOnly)h+=`<section><h2>${t("task")}</h2><p>${prettyText(l.q)}</p><div class="ide"><div class="top"><span>main.cpp</span></div><div class="area"><pre id="ln" aria-hidden="true"></pre><div class="code"><pre aria-hidden="true"><code id="hl"></code></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${t("task")}">${esc(st.code[i]??starter(i))}</textarea></div></div><div class="foot"><button id="check">▶ ${t("check")}</button><button id="copy">${t("copy")}</button><button id="reset">${t("reset")}</button></div></div><div id="out" role="status"></div><p>${t("note")}</p><pre>g++ main.cpp -o main\n./main        (Windows: .\\main.exe)</pre></section>`;
+  if(!l.setup&&!l.theoryOnly)h+=`<section><h2>${t("task")}</h2><p>${prettyText(l.q)}</p><div class="ide"><div class="top"><span>main.cpp</span></div><div class="area"><pre id="ln" aria-hidden="true"></pre><div class="code"><pre aria-hidden="true"><code id="hl"></code></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${t("task")}">${esc(st.code[i]??starter(i))}</textarea></div></div><div class="foot"><button id="check">▶ ${t("check")}</button><button id="copy">${t("copy")}</button><button id="reset">${t("reset")}</button></div></div><div id="out" role="status" aria-live="polite"></div><p class="compiler-note">${t("note")}</p></section>`;
   h+=`<button id="done">${st.done.includes(i)?t("undone"):t("done")}</button><p>${lessonPos>0?`<a class="btn" href="#${page}-${lessonOrder[lessonPos-1]}">${t("prev")}</a>`:""}${lessonPos<lessonOrder.length-1?`<a class="btn" href="#${page}-${lessonOrder[lessonPos+1]}">${t("next")}</a>`:""}</p>`;
  } else if(page=="course") h=`<h1>${t("course")}</h1>${list("lesson")}`;
  else if(page=="practice") h=`<h1>${t("practice")}</h1>${list("task")}`;
@@ -1279,7 +1284,7 @@ const ed=$("#ed"); if(!ed)return;
  ed.onscroll=sync;
  ed.oninput=()=>{st.code[i]=ed.value;save();nums()};
  nums();
- let busy=false;
+ let busy=false, checking=false;
  /* a..b oralig‘ini text bilan almashtiradi (Ctrl+Z ishlashi uchun execCommand) */
  const put=(text,a=ed.selectionStart,b=ed.selectionEnd)=>{busy=true;ed.setSelectionRange(a,b);if(!(text?document.execCommand("insertText",false,text):document.execCommand("delete"))){ed.setRangeText(text,a,b,"end");ed.oninput()}busy=false};
  const cur=p=>ed.setSelectionRange(p,p), PAIR={"{":"}","(":")","[":"]",'"':'"',"'":"'"};
@@ -1310,13 +1315,46 @@ const ed=$("#ed"); if(!ed)return;
  };
  $("#reset").onclick=()=>{delete st.code[i];save();render()};
  $("#copy").onclick=()=>{const fail=()=>{ed.select();$("#out").textContent=t("manual")};navigator.clipboard?navigator.clipboard.writeText(ed.value).then(()=>$("#out").textContent=t("copied"),fail):fail()};
- $("#check").onclick=()=>{
-  const code=ed.value.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,""), bare=code.replace(/"(\\.|[^"\\])*"|'(\\.|[^'\\])*'/g,""), n=c=>bare.split(c).length;
-  const miss=l.k.filter(k=>!flexiblePattern(k[0]).test(code)).map(k=>k[1]);
-  if(!/int\s+main\s*\(/.test(bare))miss.unshift("int main()");
-  const br=n("{")!=n("}")||n("(")!=n(")");
-  note(!miss.length&&!br?"ok":"fail",i);
-  $("#out").innerHTML=!miss.length&&!br?`<p>${t("ok")}</p>`:`<p><b>${t("hint")}:</b> ${prettyText(l.h)}</p>`+(br?`<p>${t("braces")}</p>`:"")+(miss.length?`<p>${t("missing")} <code>${miss.map(esc).join("</code>, <code>")}</code></p>`:"");
+ $("#check").onclick=async()=>{
+  if(checking)return;
+  const code=ed.value;
+  const tests=Array.isArray(l.tests)?l.tests:[];
+  if(!tests.length){
+   $("#out").innerHTML=`<div class="judge-panel"><strong>${t("serviceError")}</strong></div>`;
+   return;
+  }
+  checking=true;
+  const checkButton=$("#check");
+  checkButton.disabled=true;
+  const states=tests.map((_,index)=>({index,type:"pending"}));
+  const show=(overall,detail="")=>{
+   const label=overall==="running"?t("running"):overall==="pass"?t("allPassed"):overall==="fail"?t("someFailed"):t("serviceError");
+   $("#out").innerHTML=`<div class="judge-panel"><div class="judge-head"><strong>${label}</strong><span class="judge-provider">GCC · Wandbox</span></div><div class="judge-tests">${states.map(row=>`<div class="judge-row"><span>${t("testLabel")} ${row.index+1}</span><span class="judge-state ${row.type}">${row.type==="pending"?t("waiting"):row.type==="running"?t("running"):row.type==="pass"?t("testPassed"):row.type==="fail"?t("testFailed"):row.type==="ce"?t("compileError"):row.type==="re"?t("runtimeError"):t("waiting")}</span></div>`).join("")}</div>${detail?`<pre class="judge-detail">${esc(detail.slice(0,5000))}</pre>`:""}</div>`;
+  };
+  try{
+   show("running");
+   for(let index=0;index<tests.length;index++){
+    states[index].type="running";show("running");
+    const result=await runWandbox(code,tests[index]);
+    if(result.type==="ce"||result.type==="re"){
+     states[index].type=result.type;
+     for(let rest=index+1;rest<tests.length;rest++)states[rest].type="skip";
+     show("fail",result.detail||"");
+     note("fail",i);
+     return;
+    }
+    states[index].type=result.type;
+    show("running",result.type==="fail"?t("wrongOutput"):"");
+   }
+   const passed=states.every(row=>row.type==="pass");
+   show(passed?"pass":"fail");
+   note(passed?"ok":"fail",i);
+  }catch(error){
+   show("error",String(error&&error.message||error));
+  }finally{
+   checking=false;
+   checkButton.disabled=false;
+  }
  };
 }
 onhashchange=()=>{const go=()=>{render();scrollTo({top:0,behavior:"instant"})};{if(!document.startViewTransition)return go();const v=document.startViewTransition(go);v.ready.catch(()=>{});v.finished.catch(()=>{})}};
@@ -1571,6 +1609,231 @@ SIMPLE["13"] = (SIMPLE["13"] || []).filter(card => {
   const title = String(card?.[0]?.[0] || "");
   return !/-1 nima uchun ishlatiladi|topilmadi belgisi/i.test(title);
 });
+
+
+/* ===== Amaliy mashqlar: masala sharti va 1–2 avtomatik test ===== */
+Object.assign(UI,{
+ note:T(
+  "Kodni haqiqiy GCC kompilyatorida ishga tushiramiz va 1–2 ta avtomatik test bilan tekshiramiz. Kod bepul Wandbox xizmatiga yuboriladi; xizmat band yoki vaqtincha ishlamayotgan bo‘lishi mumkin.",
+  "Код запускается настоящим компилятором GCC и проверяется 1–2 автоматическими тестами. Код отправляется в бесплатный сервис Wandbox; сервис может быть занят или временно недоступен.",
+  "Your code is compiled and run with a real GCC compiler, then checked against 1–2 automatic tests. The code is sent to the free Wandbox service, which may be busy or temporarily unavailable."
+ ),
+ running:T("Kompilyatsiya va tekshiruv...","Компиляция и проверка...","Compiling and testing..."),
+ waiting:T("Kutilmoqda","Ожидание","Waiting"),
+ testLabel:T("Test","Тест","Test"),
+ testPassed:T("O‘tdi","Пройден","Passed"),
+ testFailed:T("Xato","Ошибка","Failed"),
+ allPassed:T("Barcha testlar muvaffaqiyatli o‘tdi!","Все тесты пройдены!","All tests passed!"),
+ someFailed:T("Ayrim testlardan o‘tmadi","Некоторые тесты не пройдены","Some tests failed"),
+ compileError:T("Kompilyatsiya xatosi (CE)","Ошибка компиляции (CE)","Compilation error (CE)"),
+ runtimeError:T("Bajarilish xatosi (RE)","Ошибка выполнения (RE)","Runtime error (RE)"),
+ serviceError:T("Compiler xizmati hozircha javob bermayapti. Birozdan keyin qayta urinib ko‘ring.","Сервис компилятора сейчас не отвечает. Попробуйте ещё раз позже.","The compiler service is not responding right now. Please try again later."),
+ wrongOutput:T("Dastur natijasi test javobiga mos kelmadi.","Результат программы не совпал с ответом теста.","The program output did not match the test answer.")
+});
+
+const exerciseData={
+ 32:{
+  q:T("Ekranga `Men C++ o‘rganyapman` matnini bitta qatorda chiqaring.","Выведите текст `Я изучаю C++` в одной строке.","Print the text `I am learning C++` on one line."),
+  h:T("`cout` yordamida matnni qo‘shtirnoq ichida chiqaring.","Выведите текст в кавычках с помощью `cout`.","Use `cout` to print the text inside quotation marks."),
+  tests:[{input:"",expected:"Men C++ o‘rganyapman"}]
+ },
+ 2:{
+  q:T("`int` turidagi o‘zgaruvchiga 90, `double` turidagi o‘zgaruvchiga 4.5 qiymatini bering. Ikkala qiymatni bitta qatorda, orasida bo‘shliq bilan chiqaring.","Присвойте переменной типа `int` значение 90, а переменной типа `double` — 4.5. Выведите оба значения в одной строке через пробел.","Assign 90 to an `int` variable and 4.5 to a `double` variable. Print both values on one line, separated by a space."),
+  h:T("Har bir o‘zgaruvchini mos turi bilan e’lon qiling, so‘ng ikkalasini `cout` orqali chiqaring.","Объявите каждую переменную с подходящим типом, затем выведите обе через `cout`.","Declare each variable with its appropriate type, then print both with `cout`."),
+  tests:[{input:"",expected:"90 4.5"}]
+ },
+ 3:{
+  q:T("Ikkita butun son `a` va `b` beriladi. Ularning ko‘paytmasini chiqaring.","Даны два целых числа `a` и `b`. Выведите их произведение.","Two integers `a` and `b` are given. Print their product."),
+  h:T("Ikkala sonni `cin` bilan o‘qing va `a * b` natijasini chiqaring.","Считайте оба числа через `cin` и выведите `a * b`.","Read both numbers with `cin` and print `a * b`."),
+  tests:[{input:"4 7\n",expected:"28"},{input:"-3 5\n",expected:"-15"}]
+ },
+ 29:{
+  q:T("Bitta matn qatori beriladi. Uni bo‘shliqlarini saqlagan holda to‘liq ekranga chiqaring.","Дана одна строка текста. Выведите её полностью, сохранив пробелы.","A line of text is given. Print the entire line, preserving its spaces."),
+  h:T("Matnni `string` ga o‘qing. Butun qatorni olish uchun `getline(cin, s)` dan foydalaning.","Считайте текст в `string`. Для чтения всей строки используйте `getline(cin, s)`.","Read the text into a `string`. Use `getline(cin, s)` to read the whole line."),
+  tests:[{input:"Ali Valiyev\n",expected:"Ali Valiyev"},{input:"C++ noldan o‘rganish\n",expected:"C++ noldan o‘rganish"}]
+ },
+ 30:{
+  q:T("Birinchi qatorda tug‘ilgan yil, ikkinchi qatorda ism-familiya beriladi. Ularni bitta qatorda: avval yil, keyin ism-familiya ko‘rinishida chiqaring.","В первой строке дан год рождения, во второй — имя и фамилия. Выведите их в одной строке: сначала год, затем имя и фамилию.","The first line contains a birth year and the second line contains a full name. Print them on one line: first the year, then the full name."),
+  h:T("Yilni `cin >> year` bilan o‘qing. Keyingi qatorni olishdan oldin qolgan yangi qator belgisini tozalang, so‘ng `getline` ishlating.","Считайте год через `cin >> year`. Перед чтением следующей строки удалите оставшийся символ новой строки, затем используйте `getline`.","Read the year with `cin >> year`. Clear the remaining newline before reading the next line, then use `getline`."),
+  tests:[{input:"2008\nAli Valiyev\n",expected:"2008 Ali Valiyev"},{input:"2010\nTemurbek Hasanov\n",expected:"2010 Temurbek Hasanov"}]
+ },
+ 4:{
+  q:T("Butun son `x` beriladi. Agar u manfiy bo‘lsa `minus`, aks holda `plus` so‘zini chiqaring.","Дано целое число `x`. Если оно отрицательное, выведите `minus`, иначе — `plus`.","An integer `x` is given. Print `minus` if it is negative; otherwise print `plus`."),
+  h:T("`if (x < 0)` shartini tekshiring. Har ikki holat uchun `if` va `else` bloklaridan foydalaning.","Проверьте условие `if (x < 0)`. Используйте блоки `if` и `else`.","Check `if (x < 0)`. Use `if` and `else` blocks for the two cases."),
+  tests:[{input:"-3\n",expected:"minus"},{input:"0\n",expected:"plus"}]
+ },
+ 33:{
+  q:T("`age` — yosh va `hasTicket` — chipta borligini bildiruvchi (0 yoki 1) qiymat beriladi. Yosh kamida 18 bo‘lsa va chipta mavjud bo‘lsa `Kirish mumkin`, aks holda `Kirish mumkin emas` chiqaring.","Даны `age` — возраст и `hasTicket` — наличие билета (0 или 1). Выведите `Kirish mumkin`, если возраст не меньше 18 и билет есть; иначе выведите `Kirish mumkin emas`.","You are given `age` and `hasTicket` (0 or 1). Print `Kirish mumkin` if the age is at least 18 and a ticket is available; otherwise print `Kirish mumkin emas`."),
+  h:T("Ikkala shartni `&&` bilan birlashtiring: `age >= 18 && hasTicket == 1`.","Объедините оба условия через `&&`: `age >= 18 && hasTicket == 1`.","Combine both conditions with `&&`: `age >= 18 && hasTicket == 1`."),
+  tests:[{input:"20 1\n",expected:"Kirish mumkin"},{input:"20 0\n",expected:"Kirish mumkin emas"}]
+ },
+ 17:{
+  q:T("Musbat `n` soni beriladi. `while` sikli yordamida `n` dan 1 gacha bo‘lgan sonlarni kamayish tartibida, bitta qatorda chiqaring.","Дано положительное число `n`. С помощью цикла `while` выведите числа от `n` до 1 в порядке убывания в одной строке.","A positive integer `n` is given. Use a `while` loop to print the numbers from `n` down to 1 on one line."),
+  h:T("Hisoblagichni `n` ga tenglang. `i >= 1` bo‘lguncha chiqaring va har aylanishda `i--` bajaring.","Начните счётчик с `n`. Пока `i >= 1`, выводите его и выполняйте `i--`.","Start the counter at `n`. While `i >= 1`, print it and decrement with `i--`."),
+  tests:[{input:"5\n",expected:"5 4 3 2 1"},{input:"1\n",expected:"1"}]
+ },
+ 34:{
+  q:T("Musbat `n` soni beriladi. `do while` sikli yordamida 1 dan `n` gacha bo‘lgan sonlarni o‘sish tartibida chiqaring.","Дано положительное число `n`. С помощью `do while` выведите числа от 1 до `n` по возрастанию.","A positive integer `n` is given. Use a `do while` loop to print the numbers from 1 through `n` in ascending order."),
+  h:T("Hisoblagichni 1 dan boshlang. Tanada sonni chiqaring va oshiring, shartda `i <= n` ni tekshiring.","Начните счётчик с 1. В теле выведите и увеличьте его, а в условии проверьте `i <= n`.","Start the counter at 1. Print and increment it in the loop body, then check `i <= n`."),
+  tests:[{input:"5\n",expected:"1 2 3 4 5"},{input:"1\n",expected:"1"}]
+ },
+ 35:{
+  q:T("Musbat `n` soni beriladi. `for` sikli yordamida 1 dan `n` gacha bo‘lgan barcha sonlar yig‘indisini hisoblab chiqaring.","Дано положительное число `n`. С помощью цикла `for` вычислите сумму всех чисел от 1 до `n`.","A positive integer `n` is given. Use a `for` loop to calculate the sum of all integers from 1 through `n`."),
+  h:T("Yig‘indi uchun 0 qiymatini oling va `i = 1` dan `n` gacha siklda `sum += i` bajaring.","Начните сумму с 0 и в цикле от `i = 1` до `n` выполняйте `sum += i`.","Start the sum at 0 and use `sum += i` in a loop from `i = 1` through `n`."),
+  tests:[{input:"5\n",expected:"15"},{input:"10\n",expected:"55"}]
+ },
+ 6:{
+  q:T("Butun son `x` beriladi. `main` funksiyasidan oldin `int square(int x)` funksiyasini yozing. U `x` sonining kvadratini qaytarsin. `main` ichida natijani chiqaring.","Дано целое число `x`. Перед функцией `main` напишите `int square(int x)`, возвращающую квадрат числа. Выведите результат из `main`.","An integer `x` is given. Before `main`, write `int square(int x)` that returns the square of `x`. Print the result from `main`."),
+  h:T("Funksiya ichida `return x * x;` qaytaring. `main` ichida `cin` bilan sonni o‘qib, `square(x)` natijasini chiqaring.","В функции верните `x * x`. В `main` считайте число через `cin` и выведите `square(x)`.","Return `x * x` from the function. In `main`, read the number with `cin` and print `square(x)`."),
+  tests:[{input:"4\n",expected:"16"},{input:"-5\n",expected:"25"}]
+ },
+ 18:{
+  q:T("Butun son `x` beriladi. `int&` parametr qabul qiladigan `increase` funksiyasini yozing. Funksiya uzatilgan o‘zgaruvchini 1 ga oshirsin. O‘zgargan qiymatni chiqaring.","Дано целое число `x`. Напишите функцию `increase` с параметром `int&`, которая увеличивает переданную переменную на 1. Выведите изменённое значение.","An integer `x` is given. Write an `increase` function with an `int&` parameter that increments the passed variable by 1. Print the updated value."),
+  h:T("Reference parametrni `int& x` ko‘rinishida yozing va funksiya ichida `x++` bajaring.","Запишите параметр-ссылку как `int& x` и выполните внутри функции `x++`.","Declare the reference parameter as `int& x` and increment it with `x++` inside the function."),
+  tests:[{input:"5\n",expected:"6"},{input:"-2\n",expected:"-1"}]
+ },
+ 20:{
+  q:T("`0 <= n <= 20` shartini qanoatlantiruvchi `n` soni beriladi. Rekursiv `fact(n)` funksiyasini yozib, `n!` qiymatini chiqaring. `0! = 1` ekanini hisobga oling.","Дано `n`, где `0 <= n <= 20`. Напишите рекурсивную функцию `fact(n)` и выведите `n!`. Учтите, что `0! = 1`.","An integer `n` is given, where `0 <= n <= 20`. Write a recursive `fact(n)` function and print `n!`. Remember that `0! = 1`."),
+  h:T("To‘xtash sharti sifatida `n <= 1` holatida 1 qaytaring. Aks holda `n * fact(n - 1)` ni qaytaring.","В условии остановки возвращайте 1 при `n <= 1`. Иначе возвращайте `n * fact(n - 1)`.","Return 1 in the base case `n <= 1`. Otherwise return `n * fact(n - 1)`."),
+  tests:[{input:"4\n",expected:"24"},{input:"0\n",expected:"1"}]
+ },
+ 7:{
+  q:T("`1 <= n <= 100` va `n` ta butun son beriladi. Ularni oddiy `int` massiviga joylang va massivning oxirgi elementini chiqaring.","Даны `1 <= n <= 100` и `n` целых чисел. Сохраните их в обычном массиве `int` и выведите последний элемент.","You are given `1 <= n <= 100` and `n` integers. Store them in a regular `int` array and print the last element."),
+  h:T("`int a[100]` massivini yarating. Siklda `n` ta qiymatni o‘qing; oxirgi element `a[n - 1]` bo‘ladi.","Создайте массив `int a[100]`. Считайте `n` значений в цикле; последний элемент — `a[n - 1]`.","Create `int a[100]`. Read `n` values in a loop; the last element is `a[n - 1]`."),
+  tests:[{input:"5\n4 7 9 2 6\n",expected:"6"},{input:"1\n-10\n",expected:"-10"}]
+ },
+ 24:{
+  q:T("Bo‘shliqsiz, uzunligi kamida 4 bo‘lgan `s` satri beriladi. Uning uzunligini va dastlabki 4 ta belgisini bitta qatorda chiqaring.","Дана строка `s` без пробелов длиной не менее 4 символов. Выведите её длину и первые 4 символа в одной строке.","A string `s` without spaces and with length at least 4 is given. Print its length and its first 4 characters on one line."),
+  h:T("Uzunlik uchun `s.size()`, dastlabki to‘rt belgi uchun `s.substr(0, 4)` dan foydalaning.","Используйте `s.size()` для длины и `s.substr(0, 4)` для первых четырёх символов.","Use `s.size()` for the length and `s.substr(0, 4)` for the first four characters."),
+  tests:[{input:"programming\n",expected:"11 prog"},{input:"code\n",expected:"4 code"}]
+ },
+ 21:{
+  q:T("`1 <= n <= 100` va `n` ta butun son beriladi. Sonlarni `vector` ga `push_back()` yordamida qo‘shing. Vector elementlari sonini va oxirgi elementini bitta qatorda chiqaring.","Даны `1 <= n <= 100` и `n` целых чисел. Добавьте числа в `vector` с помощью `push_back()`. Выведите количество элементов и последний элемент в одной строке.","You are given `1 <= n <= 100` and `n` integers. Add them to a `vector` using `push_back()`. Print the vector size and its last element on one line."),
+  h:T("Avval bo‘sh `vector<int>` yarating. Har bir o‘qilgan sonni `push_back()` bilan qo‘shing; javob uchun `size()` va `back()` dan foydalaning.","Сначала создайте пустой `vector<int>`. Добавляйте каждое считанное число через `push_back()`; для ответа используйте `size()` и `back()`.","Create an empty `vector<int>`. Add each read number with `push_back()`; use `size()` and `back()` for the answer."),
+  tests:[{input:"3\n5 8 13\n",expected:"3 13"},{input:"1\n-4\n",expected:"1 -4"}]
+ },
+ 22:{
+  q:T("`n >= 2` va `n` ta butun son beriladi. Sonlarni vector ga joylang, oxirgi elementni `pop_back()` bilan o‘chiring. Qolgan elementlar sonini va yangi oxirgi elementni chiqaring.","Даны `n >= 2` и `n` целых чисел. Поместите их в vector, удалите последний элемент с помощью `pop_back()`. Выведите количество оставшихся элементов и новый последний элемент.","You are given `n >= 2` and `n` integers. Store them in a vector, remove the last element with `pop_back()`, then print the remaining size and the new last element."),
+  h:T("Barcha sonlarni `push_back()` bilan kiriting. Keyin `pop_back()` ni bir marta chaqirib, `size()` va `back()` ni chiqaring.","Добавьте все числа через `push_back()`. Затем один раз вызовите `pop_back()` и выведите `size()` и `back()`.","Add all numbers with `push_back()`. Then call `pop_back()` once and print `size()` and `back()`."),
+  tests:[{input:"3\n4 7 9\n",expected:"2 7"},{input:"2\n9 5\n",expected:"1 9"}]
+ },
+ 27:{
+  q:T("`n` ta butun son va `x` soni beriladi. Avval eng kichik va eng katta qiymatni chiqaring. Keyingi qatorda sonlarni kamayish tartibida chiqaring. Oxirgi qatorda `x` soni necha marta uchrashini chiqaring. `sort`, `reverse`, `min`, `max`, `lower_bound` va `upper_bound` funksiyalaridan foydalaning.","Даны `n` целых чисел и число `x`. Сначала выведите минимальное и максимальное значения. На следующей строке выведите числа по убыванию. На последней строке выведите, сколько раз встречается `x`. Используйте `sort`, `reverse`, `min`, `max`, `lower_bound` и `upper_bound`.","You are given `n` integers and a value `x`. First print the minimum and maximum. On the next line, print the numbers in descending order. On the last line, print how many times `x` occurs. Use `sort`, `reverse`, `min`, `max`, `lower_bound`, and `upper_bound`."),
+  h:T("Avval vector ni saralang. Minimum va maksimumni `front()` hamda `back()` orqali oling. `lower_bound` va `upper_bound` pozitsiyalari farqi `x` takrorlanishlar sonini beradi.","Сначала отсортируйте vector. Получите минимум и максимум через `front()` и `back()`. Разность позиций `lower_bound` и `upper_bound` даёт количество вхождений `x`.","Sort the vector first. Get the minimum and maximum with `front()` and `back()`. The difference between the `lower_bound` and `upper_bound` positions gives the number of occurrences of `x`."),
+  tests:[{input:"5\n5 2 8 2 1\n2\n",expected:"1 8\n8 5 2 2 1\n2"},{input:"4\n-3 7 0 7\n5\n",expected:"-3 7\n7 7 0 -3\n0"}]
+ },
+ 28:{
+  q:T("Musbat `n` soni beriladi. Ikkita ichma-ich `for` sikli yordamida ichki amal jami necha marta bajarilishini hisoblang va shu sonni chiqaring.","Дано положительное число `n`. С помощью двух вложенных циклов `for` посчитайте, сколько раз всего выполняется внутренняя операция, и выведите это количество.","A positive integer `n` is given. Use two nested `for` loops to count how many times the inner operation runs in total, then print the count."),
+  h:T("Har ikkala sikl ham `n` marta aylansin. Ichki sikl tanasida hisoblagichni bittaga oshiring.","Оба цикла должны выполниться по `n` раз. В теле внутреннего цикла увеличивайте счётчик на 1.","Make both loops run `n` times. Increment a counter inside the inner loop."),
+  tests:[{input:"3\n",expected:"9"},{input:"5\n",expected:"25"}]
+ },
+ 8:{
+  q:T("`n` ta butun son beriladi. Ularning yig‘indisini hisoblab chiqaring. `1 <= n <= 100`.","Даны `n` целых чисел. Вычислите их сумму. `1 <= n <= 100`.","You are given `n` integers. Calculate their sum. `1 <= n <= 100`."),
+  h:T("Yig‘indini 0 dan boshlang. Siklda har bir o‘qilgan qiymatni unga qo‘shing.","Начните сумму с 0. В цикле прибавляйте к ней каждое считанное значение.","Start the sum at 0. Add each value you read to it inside a loop."),
+  tests:[{input:"3\n2 3 4\n",expected:"9"},{input:"4\n-5 10 2 1\n",expected:"8"}]
+ },
+ 9:{
+  q:T("`n` ta butun son beriladi (`n >= 1`). Ularning eng katta qiymatini chiqaring.","Даны `n` целых чисел (`n >= 1`). Выведите наибольшее из них.","You are given `n` integers (`n >= 1`). Print the largest value."),
+  h:T("Maksimumni birinchi elementdan boshlang. Qolgan elementlarni navbat bilan solishtiring.","Начните максимум с первого элемента. Сравните с ним остальные элементы по очереди.","Initialize the maximum with the first element. Compare the remaining elements one by one."),
+  tests:[{input:"4\n-3 -9 -2 -7\n",expected:"-2"},{input:"5\n4 9 2 7 1\n",expected:"9"}]
+ },
+ 10:{
+  q:T("Butun `n` soni beriladi. Agar u juft bo‘lsa `juft`, aks holda `toq` so‘zini chiqaring.","Дано целое число `n`. Если оно чётное, выведите `juft`, иначе — `toq`.","An integer `n` is given. Print `juft` if it is even; otherwise print `toq`."),
+  h:T("Juftlikni `n % 2 == 0` sharti bilan tekshiring.","Проверьте чётность условием `n % 2 == 0`.","Check whether it is even with `n % 2 == 0`."),
+  tests:[{input:"7\n",expected:"toq"},{input:"-8\n",expected:"juft"}]
+ },
+ 11:{
+  q:T("`0 <= n <= 20` butun soni beriladi. `long long` yordamida `n!` faktorialini hisoblang va chiqaring.","Дано целое число `n`, где `0 <= n <= 20`. Вычислите и выведите факториал `n!` с помощью `long long`.","An integer `n` is given, where `0 <= n <= 20`. Calculate and print `n!` using `long long`."),
+  h:T("Natijani 1 dan boshlang va 2 dan `n` gacha bo‘lgan sonlarga ketma-ket ko‘paytiring. `0!` ham 1 ga teng.","Начните результат с 1 и последовательно умножайте на числа от 2 до `n`. `0!` также равно 1.","Start the result at 1 and multiply by each integer from 2 through `n`. `0!` is also 1."),
+  tests:[{input:"5\n",expected:"120"},{input:"20\n",expected:"2432902008176640000"}]
+ },
+ 12:{
+  q:T("`n` natural soni beriladi. Agar `n` tub son bo‘lsa `tub`, aks holda `tub emas` deb chiqaring.","Дано натуральное число `n`. Выведите `tub`, если число простое, иначе — `tub emas`.","A natural number `n` is given. Print `tub` if it is prime; otherwise print `tub emas`."),
+  h:T("1 dan kichik yoki teng qiymatlar tub emas. 2 dan boshlab bo‘luvchilarni tekshiring; bo‘luvchi topilmasa, son tub.","Числа меньше или равные 1 не являются простыми. Проверьте делители начиная с 2; если делитель не найден, число простое.","Numbers at most 1 are not prime. Check divisors starting from 2; if none divides `n`, it is prime."),
+  tests:[{input:"13\n",expected:"tub"},{input:"25\n",expected:"tub emas"}]
+ },
+ 13:{
+  q:T("`n` ta butun son va `x` qiymati beriladi. `x` ning massivdagi birinchi indeksini chiqaring. Indekslar 0 dan boshlanadi. Agar `x` topilmasa, `-1` chiqaring.","Даны `n` целых чисел и значение `x`. Выведите индекс первого вхождения `x` в массиве. Индексация начинается с 0. Если `x` не найден, выведите `-1`.","You are given `n` integers and a value `x`. Print the index of the first occurrence of `x` in the array. Indexing starts at 0. If `x` is not found, print `-1`."),
+  h:T("Elementlarni boshidan tekshiring. Birinchi mos indeksni saqlang; topilmasa, javob `-1` bo‘lib qoladi.","Проверяйте элементы с начала. Сохраните индекс первого совпадения; если совпадения нет, ответ останется `-1`.","Check elements from the beginning. Store the first matching index; if none is found, leave the answer as `-1`."),
+  tests:[{input:"4\n5 8 1 6\n6\n",expected:"3"},{input:"4\n5 8 1 6\n7\n",expected:"-1"}]
+ },
+ 14:{
+  q:T("To‘g‘ri to‘rtburchakning `a` va `b` tomonlari beriladi. Uning perimetrini hisoblab chiqaring.","Даны стороны `a` и `b` прямоугольника. Вычислите его периметр.","The side lengths `a` and `b` of a rectangle are given. Calculate its perimeter."),
+  h:T("Perimetr formulasi: `P = 2 * (a + b)`. Ikkala tomonni `cin` bilan o‘qing.","Формула периметра: `P = 2 * (a + b)`. Считайте обе стороны через `cin`.","The perimeter formula is `P = 2 * (a + b)`. Read both side lengths with `cin`."),
+  tests:[{input:"3 4\n",expected:"14"},{input:"2 6\n",expected:"16"}]
+ }
+};
+
+for(const [id,data] of Object.entries(exerciseData)){
+  if(!L[Number(id)]) continue;
+  L[Number(id)].q=data.q;
+  L[Number(id)].h=data.h;
+  L[Number(id)].tests=data.tests;
+}
+
+/* Har bir yangi topshiriq bo‘sh C++ karkasidan boshlanadi. */
+let wandboxCatalogPromise=null;
+async function getWandboxCompiler(){
+ if(!wandboxCatalogPromise){
+  const cached=read("cpp-wandbox-compiler",null);
+  if(cached&&cached.compiler&&cached.expires>Date.now()){
+   wandboxCatalogPromise=Promise.resolve(cached.compiler);
+   return wandboxCatalogPromise;
+  }
+  wandboxCatalogPromise=fetch("https://wandbox.org/api/list.json",{cache:"force-cache"})
+   .then(async response=>{
+    if(!response.ok) throw new Error("Wandbox compiler ro‘yxati olinmadi (HTTP "+response.status+").");
+    return response.json();
+   })
+   .then(list=>{
+    const cpp=list.filter(item=>String(item.language||"").toLowerCase().includes("c++")&&/^gcc/i.test(item.name||""));
+    if(!cpp.length) throw new Error("Wandbox ro‘yxatida GCC C++ kompilyatori topilmadi.");
+    const stable=cpp.filter(item=>!/(head|trunk|snapshot|experimental)/i.test((item.name||"")+" "+(item.version||"")));
+    const candidates=(stable.length?stable:cpp).sort((a,b)=>{
+      const av=(String(a.version||"").match(/\d+(?:\.\d+)+/)||["0"])[0];
+      const bv=(String(b.version||"").match(/\d+(?:\.\d+)+/)||["0"])[0];
+      return bv.localeCompare(av,undefined,{numeric:true});
+    });
+    const compiler=candidates[0];
+    let stdOption=null;
+    for(const sw of (compiler.switches||[])){
+      const option=(sw.options||[]).find(item=>/gnu\+\+17/i.test(String(item["display-flags"]||"")+" "+String(item.name||"")));
+      if(option){stdOption=option.name;break;}
+    }
+    const chosen={name:compiler.name,options:stdOption||"",raw:!stdOption&&compiler["compiler-option-raw"]?"-std=gnu++17":""};
+    write("cpp-wandbox-compiler",{compiler:chosen,expires:Date.now()+12*60*60*1000});
+    return chosen;
+   })
+   .catch(error=>{wandboxCatalogPromise=null;throw error;});
+ }
+ return wandboxCatalogPromise;
+}
+async function runWandbox(source,test){
+ const compiler=await getWandboxCompiler();
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),30000);
+ try{
+  const body={compiler:compiler.name,code:source,stdin:test.input||""};
+  if(compiler.options) body.options=compiler.options;
+  if(compiler.raw) body["compiler-option-raw"]=compiler.raw;
+  const response=await fetch("https://wandbox.org/api/compile.json",{
+   method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:controller.signal
+  });
+  if(!response.ok) throw new Error("Wandbox HTTP "+response.status);
+  const data=await response.json();
+  const status=String(data.status??"");
+  if(status!=="0"||data.signal){
+   const compileText=String(data.compiler_error||data.compiler_message||"");
+   const isCompile=!!compileText&&!data.signal;
+   return {type:isCompile?"ce":"re",detail:(compileText||data.program_error||data.program_message||data.signal||"Programma muvaffaqiyatsiz yakunlandi.")};
+  }
+  const normalize=value=>String(value??"").replace(/\r/g,"").trim().split(/\s+/).filter(Boolean).join(" ");
+  return {type:normalize(data.program_output)===normalize(test.expected)?"pass":"fail",detail:""};
+ }catch(error){
+  if(error&&error.name==="AbortError") throw new Error("Compiler javobi 30 soniya ichida kelmadi.");
+  throw error;
+ }finally{clearTimeout(timer);}
+}
 
 render();
 </script>
