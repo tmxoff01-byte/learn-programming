@@ -287,6 +287,7 @@ nav .right{flex:0 0 auto}
   font:750 .78rem ui-monospace,monospace;
 }
 .lesson-name{flex:1}
+.lesson-sequence{font-size:.86rem;color:var(--muted);margin:.35rem 0 1rem}
 .lesson-state{color:var(--ac);font-size:1.15rem;font-weight:800}
 .cards li[hidden],.catalog-section[hidden]{display:none!important}
 #main>p:has(progress){color:var(--mut);font-size:.9rem;font-weight:650}
@@ -510,6 +511,8 @@ nav .right{flex:0 0 auto}
 .judge-state{font-weight:800;font-size:.82rem}
 .judge-state.pass{color:#16a34a}.judge-state.fail,.judge-state.ce,.judge-state.re{color:#dc2626}.judge-state.running{color:var(--ac)}.judge-state.pending,.judge-state.skip{color:var(--mut)}
 .judge-detail{margin:.75rem 0 0;padding:.75rem;border-radius:10px;background:var(--code);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;max-height:15rem;overflow:auto}
+
+.input-format{margin:14px 0 18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.input-format strong{display:block;margin-bottom:7px;font-size:.9rem}.input-format pre{margin:0;white-space:pre-wrap;font:inherit;font-size:.92rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -574,7 +577,7 @@ c:P(R`    cout << "Birinchi dastur" << endl;`),o:"Birinchi dastur",q:T("Ikki qat
 {s:0,n:T("Dastur qanday ishlaydi va test natijalari","Как работает программа и результаты тестов","How programs run and test verdicts"),theoryOnly:1,
 d:["<strong>Tasavvur qiling:</strong> kompyuter juda tez ishlaydi, lekin u sizning niyatingizni taxmin qilmaydi. U faqat aniq yozilgan buyruqlarni bajaradi. Shu buyruqlar tartibli ketma-ketligi <strong>dastur</strong> deyiladi. Masalan, ekranga salom chiqarish, keyin ismni chiqarish — ikkita alohida buyruq. Odatda bajarilish yuqoridan pastga qarab boradi. <strong>Muhim qoida:</strong> kompyuter uchun buyruqlarning tartibi va yozilishi juda aniq bo‘lishi kerak.","Компьютер сам не знает, что делать: команды пишем мы. Такая последовательность команд называется программой. Обычно программа выполняет их сверху вниз.","A computer does not know what to do by itself; we write the instructions. A sequence of instructions is a program. It usually runs them from top to bottom."],
 c:P(R`    cout << "Salom!" << endl;
-    cout << "Men o‘rganyapman";`),o:"Salom!\nMen o‘rganyapman",q:T("Birinchi qatorga ismingizni, ikkinchi qatorga shahringizni chiqaring.","Выведите в первой строке имя, во второй — город.","Print your name on the first line and your city on the second."),h:T("Namunadagi ikki cout qatorini ko‘chiring va faqat qo‘shtirnoq ichini o‘zgartiring.","Скопируйте две строки cout из примера и измените только текст в кавычках.","Copy the two cout lines from the example and change only the text in quotes."),k:[[/cout[\s\S]*(endl|\\n)[\s\S]*"/,'cout << "..." << endl; cout << "...";']]},
+    cout << "Men o‘rganyapman";`),o:"Salom!\nMen o‘rganyapman",q:T("Birinchi qatorga ismingizni, ikkinchi qatorga shahringizni chiqaring.","Выведите в первой строке имя, во второй — город.","Print your name on the first line and your city on the second."),h:T("Ikki mustaqil cout buyrug‘i yozing: birinchisi ismni, ikkinchisi shaharni chiqarsin.","Напишите две отдельные команды cout: первая выводит имя, вторая — город.","Write two separate cout statements: the first prints a name, the second prints a city."),k:[[/cout[\s\S]*(endl|\\n)[\s\S]*"/,'cout << "..." << endl; cout << "...";']]},
 {s:1,n:T("O‘zgaruvchilar va turlar","Переменные и типы","Variables and types"),
 d:["O‘zgaruvchi qiymatni saqlaydi. Uni e’lon qilayotganda qanday qiymat saqlanishiga mos tur tanlanadi. Quyidagi bo‘limlarda C++ ning asosiy turlari, ularning diapazoni, xotira hajmi va o‘zgarmas qiymatlar bilan ishlash ko‘rsatilgan.","<strong>ГЛАВНАЯ МЫСЛЬ</strong> Переменная — именованная коробка для значения. <strong>КАК ЭТО РАБОТАЕТ</strong> Например, `int age = 16;` означает: положить число 16 в коробку с именем `age`. `int` хранит целые числа, `double` — дробные, `char` — один символ, `string` — текст, `bool` — истину или ложь.","<strong>KEY IDEA</strong> A variable is a named box that stores a value. <strong>HOW IT WORKS</strong> For example, `int age = 16;` means put the number 16 in a box named `age`. `int` stores whole numbers, `double` decimals, `char` one character, `string` text, and `bool` true or false."],
 c:P(R`    int age = 12;
@@ -1228,14 +1231,14 @@ function render(){
  if((page=="lesson"||page=="task")&&l){st.last=`${page}-${i}`;note(page,i);save()}
  let h="";
  if((page=="lesson"||page=="task")&&l){
-  h=`<h1>${ORDER_POS[i]}. ${x(l.n)}</h1><p><a href="#${active}">${t(active)}</a> / ${x(SEC[l.s])}</p>`;
+  h=`<h1>${ORDER_POS[i]}. ${x(l.n)}</h1><p class="lesson-sequence"><a href="#${active}">${t(active)}</a> / ${x(SEC[l.s])} · ${st.lang===0?`Dars ${ORDER_POS[i]} / ${ORDER.length}`:st.lang===1?`Урок ${ORDER_POS[i]} / ${ORDER.length}`:`Lesson ${ORDER_POS[i]} / ${ORDER.length}`}</p>`;
   if(page=="lesson"){
    h+=`<section>${l.setup?dl():""}<p>${prettyText(D[i]||l.d)}</p>${deepTopics(i)}`;
    if(l.setup)h+=OS.map(o=>`<details><summary>${o[0]}</summary>${steps(o[1])}</details>`).join("")+`<h2>${t("first")}</h2>${steps(FIRST)}</section>`;
    else if(l.theoryOnly)h+=`</section>`;
    else h+=`<h2>${t("example")}</h2><pre>${esc(l.c)}</pre>${lineNotes(i)}<h2>${t("result")}</h2><pre>${esc(l.o)}</pre></section>`;
   }
-  if(!l.setup&&!l.theoryOnly)h+=`<section><h2>${t("task")}</h2><p>${prettyText(l.q)}</p><div class="ide"><div class="top"><span>main.cpp</span></div><div class="area"><pre id="ln" aria-hidden="true"></pre><div class="code"><pre aria-hidden="true"><code id="hl"></code></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${t("task")}">${esc(st.code[i]??starter(i))}</textarea></div></div><div class="foot"><button id="check">▶ ${t("check")}</button><button id="copy">${t("copy")}</button><button id="reset">${t("reset")}</button></div></div><div id="out" role="status" aria-live="polite"></div><p class="compiler-note">${t("note")}</p></section>`;
+  if(!l.setup&&!l.theoryOnly)h+=`<section><h2>${t("task")}</h2><p>${prettyText(l.q)}</p><div class="input-format"><strong>${st.lang===0?"Kiritish tartibi":st.lang===1?"Формат ввода":"Input format"}</strong><pre>${prettyText(inputFormats[i]||T("Kiritish formati masala shartida ko‘rsatilgan.","Формат ввода указан в условии задачи.","The input format is described in the problem statement."))}</pre></div><div class="ide"><div class="top"><span>main.cpp</span></div><div class="area"><pre id="ln" aria-hidden="true"></pre><div class="code"><pre aria-hidden="true"><code id="hl"></code></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${t("task")}">${esc(st.code[i]??starter(i))}</textarea></div></div><div class="foot"><button id="check">▶ ${t("check")}</button><button id="copy">${t("copy")}</button><button id="reset">${t("reset")}</button></div></div><div id="out" role="status" aria-live="polite"></div></section>`;
   h+=`<button id="done">${st.done.includes(i)?t("undone"):t("done")}</button><p>${lessonPos>0?`<a class="btn" href="#${page}-${lessonOrder[lessonPos-1]}">${t("prev")}</a>`:""}${lessonPos<lessonOrder.length-1?`<a class="btn" href="#${page}-${lessonOrder[lessonPos+1]}">${t("next")}</a>`:""}</p>`;
  } else if(page=="course") h=`<h1>${t("course")}</h1>${list("lesson")}`;
  else if(page=="practice") h=`<h1>${t("practice")}</h1>${list("task")}`;
@@ -1329,7 +1332,7 @@ const ed=$("#ed"); if(!ed)return;
   const states=tests.map((_,index)=>({index,type:"pending"}));
   const show=(overall,detail="")=>{
    const label=overall==="running"?t("running"):overall==="pass"?t("allPassed"):overall==="fail"?t("someFailed"):t("serviceError");
-   $("#out").innerHTML=`<div class="judge-panel"><div class="judge-head"><strong>${label}</strong><span class="judge-provider">GCC · Wandbox</span></div><div class="judge-tests">${states.map(row=>`<div class="judge-row"><span>${t("testLabel")} ${row.index+1}</span><span class="judge-state ${row.type}">${row.type==="pending"?t("waiting"):row.type==="running"?t("running"):row.type==="pass"?t("testPassed"):row.type==="fail"?t("testFailed"):row.type==="ce"?t("compileError"):row.type==="re"?t("runtimeError"):t("waiting")}</span></div>`).join("")}</div>${detail?`<pre class="judge-detail">${esc(detail.slice(0,5000))}</pre>`:""}</div>`;
+   $("#out").innerHTML=`<div class="judge-panel"><div class="judge-head"><strong>${label}</strong></div><div class="judge-tests">${states.map(row=>`<div class="judge-row"><span>${t("testLabel")} ${row.index+1}</span><span class="judge-state ${row.type}">${row.type==="pending"?t("waiting"):row.type==="running"?t("running"):row.type==="pass"?t("testPassed"):row.type==="fail"?t("testFailed"):row.type==="ce"?t("compileError"):row.type==="re"?t("runtimeError"):t("waiting")}</span></div>`).join("")}</div>${detail?`<pre class="judge-detail">${esc(detail.slice(0,5000))}</pre>`:""}</div>`;
   };
   try{
    show("running");
@@ -1613,11 +1616,6 @@ SIMPLE["13"] = (SIMPLE["13"] || []).filter(card => {
 
 /* ===== Amaliy mashqlar: masala sharti va 1–2 avtomatik test ===== */
 Object.assign(UI,{
- note:T(
-  "Kodni haqiqiy GCC kompilyatorida ishga tushiramiz va 1–2 ta avtomatik test bilan tekshiramiz. Kod bepul Wandbox xizmatiga yuboriladi; xizmat band yoki vaqtincha ishlamayotgan bo‘lishi mumkin.",
-  "Код запускается настоящим компилятором GCC и проверяется 1–2 автоматическими тестами. Код отправляется в бесплатный сервис Wandbox; сервис может быть занят или временно недоступен.",
-  "Your code is compiled and run with a real GCC compiler, then checked against 1–2 automatic tests. The code is sent to the free Wandbox service, which may be busy or temporarily unavailable."
- ),
  running:T("Kompilyatsiya va tekshiruv...","Компиляция и проверка...","Compiling and testing..."),
  waiting:T("Kutilmoqda","Ожидание","Waiting"),
  testLabel:T("Test","Тест","Test"),
@@ -1755,13 +1753,46 @@ const exerciseData={
  13:{
   q:T("`n` ta butun son va `x` qiymati beriladi. `x` ning massivdagi birinchi indeksini chiqaring. Indekslar 0 dan boshlanadi. Agar `x` topilmasa, `-1` chiqaring.","Даны `n` целых чисел и значение `x`. Выведите индекс первого вхождения `x` в массиве. Индексация начинается с 0. Если `x` не найден, выведите `-1`.","You are given `n` integers and a value `x`. Print the index of the first occurrence of `x` in the array. Indexing starts at 0. If `x` is not found, print `-1`."),
   h:T("Elementlarni boshidan tekshiring. Birinchi mos indeksni saqlang; topilmasa, javob `-1` bo‘lib qoladi.","Проверяйте элементы с начала. Сохраните индекс первого совпадения; если совпадения нет, ответ останется `-1`.","Check elements from the beginning. Store the first matching index; if none is found, leave the answer as `-1`."),
-  tests:[{input:"4\n5 8 1 6\n6\n",expected:"3"},{input:"4\n5 8 1 6\n7\n",expected:"-1"}]
+  tests:[{input:"4 6\n5 8 1 6\n",expected:"3"},{input:"4 7\n5 8 1 6\n",expected:"-1"}]
  },
  14:{
   q:T("To‘g‘ri to‘rtburchakning `a` va `b` tomonlari beriladi. Uning perimetrini hisoblab chiqaring.","Даны стороны `a` и `b` прямоугольника. Вычислите его периметр.","The side lengths `a` and `b` of a rectangle are given. Calculate its perimeter."),
   h:T("Perimetr formulasi: `P = 2 * (a + b)`. Ikkala tomonni `cin` bilan o‘qing.","Формула периметра: `P = 2 * (a + b)`. Считайте обе стороны через `cin`.","The perimeter formula is `P = 2 * (a + b)`. Read both side lengths with `cin`."),
   tests:[{input:"3 4\n",expected:"14"},{input:"2 6\n",expected:"16"}]
  }
+};
+
+const inputFormats={
+ 0:T("Kiritish yo‘q — qiymatlar dastur ichida berilgan.","Ввода нет — значения заданы в программе.","No input — values are defined in the program."),
+ 1:T("Kiritish yo‘q.","Ввода нет.","No input."),
+ 5:T("Kiritish yo‘q — masala berilgan oraliqdagi sonlarni chiqarishni so‘raydi.","Ввода нет — нужно вывести числа из указанного диапазона.","No input — the task asks you to print numbers in the specified range."),
+ 23:T("Kiritish yo‘q — qiymatlar dastur ichida berilgan.","Ввода нет — значения заданы в программе.","No input — values are defined in the program."),
+ 32:T("Kiritish yo‘q — qiymatlar dastur ichida berilgan.","Ввода нет — значения заданы в программе.","No input — values are defined in the program."),
+ 2:T("Kiritish yo‘q — qiymatlar dastur ichida berilgan.","Ввода нет — значения заданы в программе.","No input — values are defined in the program."),
+ 3:T("Bitta qatorda: `a b` — ikkita butun son.","Одна строка: `a b` — два целых числа.","One line: `a b` — two integers."),
+ 29:T("Bitta qatorda: `s` — bo‘shliqlar bo‘lishi mumkin bo‘lgan matn.","Одна строка: `s` — текст, который может содержать пробелы.","One line: `s` — text that may contain spaces."),
+ 30:T("1-qator: tug‘ilgan yil.\n2-qator: ism-familiya.","1-я строка: год рождения.\n2-я строка: имя и фамилия.","Line 1: birth year.\nLine 2: full name."),
+ 4:T("Bitta qatorda: `x` — butun son.","Одна строка: `x` — целое число.","One line: `x` — an integer."),
+ 33:T("Bitta qatorda: `age hasTicket` — yosh va chipta mavjudligi (0 yoki 1).","Одна строка: `age hasTicket` — возраст и наличие билета (0 или 1).","One line: `age hasTicket` — age and ticket availability (0 or 1)."),
+ 17:T("Bitta qatorda: `n` — musbat butun son.","Одна строка: `n` — положительное целое число.","One line: `n` — a positive integer."),
+ 34:T("Bitta qatorda: `n` — musbat butun son.","Одна строка: `n` — положительное целое число.","One line: `n` — a positive integer."),
+ 35:T("Bitta qatorda: `n` — musbat butun son.","Одна строка: `n` — положительное целое число.","One line: `n` — a positive integer."),
+ 6:T("Bitta qatorda: `x` — butun son.","Одна строка: `x` — целое число.","One line: `x` — an integer."),
+ 18:T("Bitta qatorda: `x` — butun son.","Одна строка: `x` — целое число.","One line: `x` — an integer."),
+ 20:T("Bitta qatorda: `n` (`0 <= n <= 20`).","Одна строка: `n` (`0 <= n <= 20`).","One line: `n` (`0 <= n <= 20`)."),
+ 7:T("1-qator: `n`.\n2-qator: `a[0] a[1] ... a[n-1]` — `n` ta butun son.","1-я строка: `n`.\n2-я строка: `a[0] a[1] ... a[n-1]` — `n` целых чисел.","Line 1: `n`.\nLine 2: `a[0] a[1] ... a[n-1]` — `n` integers."),
+ 24:T("Bitta qatorda: `s` — bo‘shliqsiz satr.","Одна строка: `s` — строка без пробелов.","One line: `s` — a string without spaces."),
+ 21:T("1-qator: `n`.\n2-qator: `a[0] a[1] ... a[n-1]` — `n` ta butun son.","1-я строка: `n`.\n2-я строка: `a[0] a[1] ... a[n-1]` — `n` целых чисел.","Line 1: `n`.\nLine 2: `a[0] a[1] ... a[n-1]` — `n` integers."),
+ 22:T("1-qator: `n`.\n2-qator: `a[0] a[1] ... a[n-1]` — `n` ta butun son.","1-я строка: `n`.\n2-я строка: `a[0] a[1] ... a[n-1]` — `n` целых чисел.","Line 1: `n`.\nLine 2: `a[0] a[1] ... a[n-1]` — `n` integers."),
+ 27:T("1-qator: `n`.\n2-qator: `a[0] a[1] ... a[n-1]` — `n` ta butun son.\n3-qator: `x`.","1-я строка: `n`.\n2-я строка: `a[0] a[1] ... a[n-1]` — `n` целых чисел.\n3-я строка: `x`.","Line 1: `n`.\nLine 2: `a[0] a[1] ... a[n-1]` — `n` integers.\nLine 3: `x`."),
+ 28:T("Bitta qatorda: `n` — musbat butun son.","Одна строка: `n` — положительное целое число.","One line: `n` — a positive integer."),
+ 8:T("1-qator: `n`.\n2-qator: `a[0] a[1] ... a[n-1]` — `n` ta butun son.","1-я строка: `n`.\n2-я строка: `a[0] a[1] ... a[n-1]` — `n` целых чисел.","Line 1: `n`.\nLine 2: `a[0] a[1] ... a[n-1]` — `n` integers."),
+ 9:T("1-qator: `n`.\n2-qator: `a[0] a[1] ... a[n-1]` — `n` ta butun son.","1-я строка: `n`.\n2-я строка: `a[0] a[1] ... a[n-1]` — `n` целых чисел.","Line 1: `n`.\nLine 2: `a[0] a[1] ... a[n-1]` — `n` integers."),
+ 10:T("Bitta qatorda: `n` — butun son.","Одна строка: `n` — целое число.","One line: `n` — an integer."),
+ 11:T("Bitta qatorda: `n` (`0 <= n <= 20`).","Одна строка: `n` (`0 <= n <= 20`).","One line: `n` (`0 <= n <= 20`)."),
+ 12:T("Bitta qatorda: `n` — natural son.","Одна строка: `n` — натуральное число.","One line: `n` — a natural number."),
+ 13:T("1-qator: `n x` — avval elementlar soni, keyin qidiriladigan qiymat.\n2-qator: `a[0] a[1] ... a[n-1]` — `n` ta butun son.","1-я строка: `n x` — сначала количество элементов, затем искомое значение.\n2-я строка: `a[0] a[1] ... a[n-1]` — `n` целых чисел.","Line 1: `n x` — first the number of elements, then the target value.\nLine 2: `a[0] a[1] ... a[n-1]` — `n` integers."),
+ 14:T("Bitta qatorda: `a b` — to‘g‘ri to‘rtburchak tomonlari.","Одна строка: `a b` — стороны прямоугольника.","One line: `a b` — the rectangle's side lengths.")
 };
 
 for(const [id,data] of Object.entries(exerciseData)){
